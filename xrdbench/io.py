@@ -5,6 +5,8 @@ import io
 import json
 from pathlib import Path
 import zipfile
+import os
+import tempfile
 from functools import lru_cache
 
 import numpy as np
@@ -24,6 +26,19 @@ def write_json(path, obj):
 
 def read_json(path):
     return json.loads(Path(path).read_text())
+
+
+def freeze_json(path,obj):
+    """Publish an immutable JSON contract atomically, including concurrent jobs."""
+    path=Path(path);path.parent.mkdir(parents=True,exist_ok=True)
+    fd,temporary=tempfile.mkstemp(prefix=path.name+'.',dir=path.parent)
+    try:
+        with os.fdopen(fd,'w') as f:
+            json.dump(obj,f,ensure_ascii=False,indent=2,allow_nan=False);f.write('\n')
+        try:os.link(temporary,path)
+        except FileExistsError:
+            if read_json(path)!=obj:raise ValueError('Conflicting frozen contract: '+str(path))
+    finally:os.unlink(temporary)
 
 
 def file_hash(path):
@@ -78,7 +93,10 @@ def checked_load(root, record):
     path = _contained_path(str(Path(root).absolute()), record["path"])
     if file_hash(path) != record["sha256"]:
         raise ValueError(f"File checksum mismatch: {path}")
-    return load_npz(path)
+    arrays = load_npz(path)
+    if 'group_ids' in record and set(arrays['group_ids'].tolist()) != set(record['group_ids']):
+        raise ValueError('Shard structure index differs from stored groups')
+    return arrays
 
 
 def iter_observations(public, split, view="full"):
@@ -90,9 +108,12 @@ def iter_observations(public, split, view="full"):
     if view == "physics128":
         all_groups = set()
         for record in meta["splits"][split]["observations"]:
-            all_groups.update(checked_load(public, record)["group_ids"].tolist())
+            all_groups.update(record.get('group_ids', []) if 'group_ids' in record
+                              else checked_load(public, record)["group_ids"].tolist())
         groups = set(sorted(all_groups, key=lambda g: rng_seed("physics-view-v1", g))[:128])
     for record in meta["splits"][split]["observations"]:
+        if groups is not None and 'group_ids' in record and groups.isdisjoint(record['group_ids']):
+            continue
         batch = checked_load(public, record)
         if groups is not None:
             selection = np.isin(batch["group_ids"], list(groups))

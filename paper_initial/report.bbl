@@ -1,0 +1,78 @@
+\begin{thebibliography}{12}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Andrejevic et~al.(2026)Andrejevic, Du, Sharma, Horwath, Luo, Yin, Prince, Toby, and Cherukara]{andrejevic2026alphadiffract}
+Nina Andrejevic, Ming Du, Hemant Sharma, James~P. Horwath, Aileen Luo, Xiangyu Yin, Michael Prince, Brian~H. Toby, and Mathew~J. Cherukara.
+\newblock {AlphaDiffract}: Automated crystallographic analysis of powder {X-ray} diffraction data.
+\newblock \emph{arXiv preprint arXiv:2603.23367}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2603.23367}.
+
+\bibitem[Bishop(1994)]{bishop1994mdn}
+Christopher~M. Bishop.
+\newblock Mixture density networks.
+\newblock Technical Report NCRG/94/004, Aston University, 1994.
+
+\bibitem[Cranmer et~al.(2020)Cranmer, Brehmer, and Louppe]{cranmer2020frontier}
+Kyle Cranmer, Johann Brehmer, and Gilles Louppe.
+\newblock The frontier of simulation-based inference.
+\newblock \emph{Proceedings of the National Academy of Sciences}, 117\penalty0 (48):\penalty0 30055--30062, 2020.
+\newblock \doi{10.1073/pnas.1912789117}.
+
+\bibitem[Durkan et~al.(2019)Durkan, Bekasov, Murray, and Papamakarios]{durkan2019nsf}
+Conor Durkan, Artur Bekasov, Iain Murray, and George Papamakarios.
+\newblock Neural spline flows.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, volume~32, 2019.
+\newblock URL \url{https://arxiv.org/abs/1906.04032}.
+
+\bibitem[Gneiting \& Raftery(2007)Gneiting and Raftery]{gneiting2007proper}
+Tilmann Gneiting and Adrian~E. Raftery.
+\newblock Strictly proper scoring rules, prediction, and estimation.
+\newblock \emph{Journal of the American Statistical Association}, 102\penalty0 (477):\penalty0 359--378, 2007.
+\newblock \doi{10.1198/016214506000001437}.
+
+\bibitem[Guo et~al.(2024)Guo, Saidi, Terban, Valsecchi, Billinge, and Lipson]{guo2024pxrdnet}
+Gabe Guo, Tristan Saidi, Maxwell Terban, Michele Valsecchi, Simon J.~L. Billinge, and Hod Lipson.
+\newblock Ab initio structure solutions from nanocrystalline powder diffraction data.
+\newblock \emph{arXiv preprint arXiv:2406.10796}, 2024.
+\newblock URL \url{https://arxiv.org/abs/2406.10796}.
+
+\bibitem[Li et~al.(2024)Li, Jiao, Wu, Zhu, Huang, Jin, Liu, Weng, and Chen]{li2024pxrdgen}
+Qi~Li, Rui Jiao, Liming Wu, Tiannian Zhu, Wenbing Huang, Shifeng Jin, Yang Liu, Hongming Weng, and Xiaolong Chen.
+\newblock Powder diffraction crystal structure determination using generative models.
+\newblock \emph{arXiv preprint arXiv:2409.04727}, 2024.
+\newblock URL \url{https://arxiv.org/abs/2409.04727}.
+
+\bibitem[Liu \& Wang(2016)Liu and Wang]{liu2016svgd}
+Qiang Liu and Dilin Wang.
+\newblock Stein variational gradient descent: A general purpose {Bayesian} inference algorithm.
+\newblock In \emph{Advances in Neural Information Processing Systems}, volume~29, 2016.
+\newblock URL \url{https://arxiv.org/abs/1608.04471}.
+
+\bibitem[Liu et~al.(2022)Liu, Mao, Wu, Feichtenhofer, Darrell, and Xie]{liu2022convnext}
+Zhuang Liu, Hanzi Mao, Chao-Yuan Wu, Christoph Feichtenhofer, Trevor Darrell, and Saining Xie.
+\newblock A {ConvNet} for the 2020s.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition}, pp.\  11976--11986, 2022.
+\newblock URL \url{https://arxiv.org/abs/2201.03545}.
+
+\bibitem[Ong et~al.(2013)Ong, Richards, Jain, Hautier, Kocher, Cholia, Gunter, Chevrier, Persson, and Ceder]{ong2013pymatgen}
+Shyue~Ping Ong, William~Davidson Richards, Anubhav Jain, Geoffroy Hautier, Michael Kocher, Shreyas Cholia, Dan Gunter, Vincent~L. Chevrier, Kristin~A. Persson, and Gerbrand Ceder.
+\newblock Python materials genomics (pymatgen): A robust, open-source {Python} library for materials analysis.
+\newblock \emph{Computational Materials Science}, 68:\penalty0 314--319, 2013.
+\newblock \doi{10.1016/j.commatsci.2012.10.028}.
+
+\bibitem[Rietveld(1969)]{rietveld1969}
+Hugo~M. Rietveld.
+\newblock A profile refinement method for nuclear and magnetic structures.
+\newblock \emph{Journal of Applied Crystallography}, 2\penalty0 (2):\penalty0 65--71, 1969.
+\newblock \doi{10.1107/S0021889869006558}.
+
+\bibitem[Sohn et~al.(2015)Sohn, Lee, and Yan]{sohn2015cvae}
+Kihyuk Sohn, Honglak Lee, and Xinchen Yan.
+\newblock Learning structured output representation using deep conditional generative models.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, volume~28, 2015.
+
+\end{thebibliography}

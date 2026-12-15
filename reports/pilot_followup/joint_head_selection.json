@@ -1,0 +1,18 @@
+{
+  "include_joint": false,
+  "checks": [
+    {
+      "task": "rutile",
+      "es_better": true,
+      "coverage_not_worse": false
+    },
+    {
+      "task": "zno",
+      "es_better": true,
+      "coverage_not_worse": false
+    }
+  ],
+  "selection_only": true,
+  "causal_gain_proven": false,
+  "test_used": false
+}

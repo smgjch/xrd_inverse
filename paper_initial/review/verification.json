@@ -1,0 +1,78 @@
+{
+  "main_pages": 6,
+  "reference_pages": 1,
+  "appendix_pages": 5,
+  "total_pages": 12,
+  "sections": [
+    "Introduction",
+    "Method and Benchmark",
+    "Results",
+    "Future Work",
+    "Contribution Statement \\& Use of AI Statement"
+  ],
+  "cited_references": 12,
+  "unresolved_references_or_citations": false,
+  "overfull_boxes": false,
+  "conference_style_unchanged": true,
+  "baseline_svgd_pairs": 12,
+  "all_paired_es_intervals_below_zero": true,
+  "cvae_es_reductions_percent": {
+    "R-B": 4.959576328273718,
+    "R-C": 9.170706464553746,
+    "Z-B": 3.866123521662934,
+    "Z-C": 5.995717245298926
+  },
+  "cvae_svgd10_batch_seconds": {
+    "R-B": 22.21620135754347,
+    "R-C": 18.44641805253923,
+    "Z-B": 19.132886559702456,
+    "Z-C": 15.944432361982763
+  },
+  "certified_geometry_width_ratios": {
+    "R-B": [
+      [
+        2.8485386374881587,
+        1.529523720837331
+      ],
+      [
+        1.8836539824807041,
+        1.3453058619972738
+      ]
+    ],
+    "R-C": [
+      [
+        7.841118418173594,
+        2.3089674422466824
+      ],
+      [
+        3.3255965531200586,
+        1.994239643118063
+      ]
+    ],
+    "Z-B": [
+      [
+        5.162947589959015,
+        1.2114236619442453
+      ],
+      [
+        2.378977267721553,
+        1.0691173131864369
+      ]
+    ],
+    "Z-C": [
+      [
+        11.61940443502147,
+        1.2238161081299848
+      ],
+      [
+        4.362780934400495,
+        1.0844698254277183
+      ]
+    ]
+  },
+  "text_outside_margin_tolerance": [],
+  "pdf_sha256": "9191bf85923b4bf174d86a3d09c27e493a20560b020e6dbe1f506da7a55a6271",
+  "review_scope": "Claims and numbers checked against archived experiments; formulas checked against particle_refinement.py; all pages rendered for visual review.",
+  "visual_review": "All 12 final pages reviewed; main figures, tables, equations, appendix layout and citations checked.",
+  "standalone_source_package_compilation": "passed; 12 pages and identical extracted text"
+}

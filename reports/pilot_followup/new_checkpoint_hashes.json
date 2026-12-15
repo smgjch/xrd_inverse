@@ -1,0 +1,8 @@
+{
+  "pilot_runs/rutile/blind/2d_base/best.pt": "55838fee04d7a287a238b4933317a3d78a4a1da43d968ae20f17c875eb5a2c47",
+  "pilot_runs/rutile/blind/p1_l64/best.pt": "708c4735ef8b8d4f2a994534934a93d3fd210757fcd0e943d9be823592e75932",
+  "pilot_runs/rutile/calibrated/p1_l64/best.pt": "24bdbe55fcbe9b3ec65e1b5a03c331d629c75d71af7fe935641f10f211568cb8",
+  "pilot_runs/zno/blind/2d_base/best.pt": "685b78b44009349920f253026c72edfaad9ae40bbd7f1410ac2e5ba7fd11f5b7",
+  "pilot_runs/zno/blind/p1_l64/best.pt": "002ae37aaadecdd2e352e51f52af07c8ddd03d7ff4be04d9278aa08d88fa3464",
+  "pilot_runs/zno/calibrated/p1_l64/best.pt": "225169c39c1ccd440468e3b13afc3be300daae5bb223051f48da83537b582061"
+}

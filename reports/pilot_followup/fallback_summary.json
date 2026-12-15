@@ -1,0 +1,38 @@
+[
+  {
+    "config": "R-C",
+    "native_coverage_min": 26.953125,
+    "native_coverage_max": 82.8125,
+    "fallback_coverage": 89.84375,
+    "empty_mask_observations": 128,
+    "observed_zero_count_observations": 0,
+    "view": "physics128"
+  },
+  {
+    "config": "R-B",
+    "native_coverage_min": 50.0,
+    "native_coverage_max": 77.734375,
+    "fallback_coverage": 89.84375,
+    "empty_mask_observations": 128,
+    "observed_zero_count_observations": 0,
+    "view": "physics128"
+  },
+  {
+    "config": "Z-C",
+    "native_coverage_min": 42.1875,
+    "native_coverage_max": 85.9375,
+    "fallback_coverage": 88.671875,
+    "empty_mask_observations": 128,
+    "observed_zero_count_observations": 0,
+    "view": "physics128"
+  },
+  {
+    "config": "Z-B",
+    "native_coverage_min": 64.84375,
+    "native_coverage_max": 83.59375,
+    "fallback_coverage": 88.671875,
+    "empty_mask_observations": 128,
+    "observed_zero_count_observations": 0,
+    "view": "physics128"
+  }
+]

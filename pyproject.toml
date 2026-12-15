@@ -23,5 +23,8 @@ license-files = ["THIRD_PARTY_LICENSES/*.txt"]
 [tool.setuptools.packages.find]
 include = ["xrdbench*"]
 
+[tool.setuptools.package-data]
+xrdbench = ["assets/*.json"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

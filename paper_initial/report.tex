@@ -1,0 +1,175 @@
+\documentclass{article}
+\usepackage{iclr2027_conference,times}
+\usepackage{amsmath,amssymb,hyperref,url,graphicx,booktabs,placeins}
+\hypersetup{pdftitle={Physics-Guided Generative Inference from Partial Powder Diffraction},pdfauthor={Yi Ru, Jucheng Hu, Yitao Yan}}
+\iclrfinalcopy
+\title{Physics-Guided Generative Inference \\ from Partial Powder Diffraction}
+\author{\makebox[\dimexpr\textwidth-2\tabcolsep\relax][c]{\begin{tabular}{c}
+RU Yi (1155263137) \quad HU Jucheng (1155280102) \quad YAN Yitao (1155191529) \\
+{\mdseries The Chinese University of Hong Kong} \\
+{\mdseries\texttt{\{1155263137,1155280102,1155191529\}@link.cuhk.edu.hk}}
+\end{tabular}}}
+\makeatletter
+\newcommand{\tablerows}[1]{\@@input #1 }
+\makeatother
+\newcommand{\bench}{\textsc{PXRD-LatticeBench}}
+\newcommand{\ES}{\operatorname{ES}}
+\newcommand{\MRE}{\operatorname{MRE}}
+\newcommand{\R}{\mathbb{R}}
+\begin{document}
+\maketitle
+\lhead{AIST 5040 Project Report}
+
+\begin{abstract}
+Partial powder X-ray diffraction (PXRD) patterns can admit a broad range of lattice parameters, so accurate inference requires both physical consistency and a representation of uncertainty. We develop a hybrid method that initializes particles with a conditional generative model and refines them using a differentiable diffraction likelihood and Stein variational gradient descent. Unknown instrument parameters are updated jointly with the lattice, then marginalized. On simulated rutile and ZnO patterns with known or unknown instrument parameters, ten refinement steps improve energy score in all 12 combinations of three generative model families and four task configurations. For cVAE, energy score decreases by 3.9--9.2\%, and the refined distributions move closer to numerical Bayesian references in every configuration. Likelihood ranking can achieve lower point error but substantially reduce interval coverage, whereas particle interactions retain more spread. Numerical references also reveal that single-window uncertainty mainly follows a continuous parameter ridge; adding a second window reduces ZnO calibrated reference error from 1.47\% to 0.042\%. These findings identify a practical role for physical refinement and distinguish remaining model error from uncertainty inherent in the observation.
+\end{abstract}
+
+\section{Introduction}
+Powder X-ray diffraction (PXRD) relates crystal geometry to measurable peak positions and intensities. After identifying a crystal prototype, lattice refinement estimates its unit-cell dimensions. Limited angular coverage and low photon counts can leave several combinations of lattice parameters consistent with the same measurement. Reporting a single fitted cell then conceals uncertainty that matters for interpreting the material and deciding what to measure next.
+
+Classical profile refinement adjusts a calculated pattern to fit measured intensities \citep{rietveld1969}. Conditional generative models instead learn a distribution of parameters compatible with an observation, making repeated inference fast after training \citep{cranmer2020frontier}. Yet a learned distribution can be inaccurate even when its point prediction is good. Conversely, simply moving every generated sample toward a best-fitting cell can remove physically meaningful uncertainty. The useful goal is to improve agreement with the physical posterior while retaining the range of cells that the measurement allows.
+
+We address this goal with a shared physical refinement procedure for conditional generators. A model supplies initial lattice samples; a differentiable diffraction operator supplies the observation likelihood and its gradients. Stein variational gradient descent (SVGD; \citealp{liu2016svgd}) then updates the samples using both the posterior gradient and interactions between particles. For unknown instrument settings, refinement operates on the joint lattice--instrument distribution and returns its lattice marginal. The same procedure accepts different generative families without retraining them.
+
+Related PXRD methods include PXRDnet and PXRDGen for generative crystal structure determination \citep{guo2024pxrdnet,li2024pxrdgen}, and AlphaDiffract for automated crystallographic analysis \citep{andrejevic2026alphadiffract}. Our target is the lattice of a known prototype. This low-dimensional setting makes it possible to compute numerical posterior references and ask whether an apparent error reflects an ambiguous measurement or an inaccurate learned distribution. We compare mixture density networks (MDNs; \citealp{bishop1994mdn}), conditional variational autoencoders (cVAEs; \citealp{sohn2015cvae}), and neural spline flows (NSFs; \citealp{durkan2019nsf}) with a common encoder. We couple SVGD to these generators through a physical target that handles bounded parameters and unknown instrument effects.
+
+The study makes three contributions. First, we develop an inference pipeline combining conditional generation and physical particle refinement, and evaluate it across three model families. Second, matched gradient-only and likelihood-ranking controls expose the trade-off between fitting a spectrum and retaining parameter coverage. Third, numerical posterior comparisons distinguish uncertainty along a physical parameter ridge from errors that refinement can reduce. A controlled simulated benchmark, \bench, supplies the shared observations and evaluation protocol.
+
+\section{Method and Benchmark}
+\subsection{Inverse Problem and Generative Proposal}
+We infer $\theta=(a,c)$ for tetragonal rutile TiO$_2$ and hexagonal wurtzite ZnO, with crystal prototypes and internal coordinates fixed. Bragg's law maps interplanar spacings to reflection angles. A simulator based on \texttt{pymatgen} \citep{ong2013pymatgen} computes reflection intensities, Gaussian broadening, background, zero-angle shift, and Poisson photon counts in 4,096 bins over $2\vartheta\in[10,90]^\circ$, using wavelength $1.5406$~\AA.
+
+The lattice dependence of each reflection is explicit:
+\begin{equation}
+d_{hkl}^{-2}=\frac{h^2+k^2}{a^2}+\frac{l^2}{c^2}\quad\text{(rutile)},\qquad
+d_{hkl}^{-2}=\frac{4(h^2+hk+k^2)}{3a^2}+\frac{l^2}{c^2}\quad\text{(ZnO)}.
+\end{equation}
+A window dominated by one reflection can constrain a combination of $a,c$ while leaving an extended range of compatible cells. The desired posterior represents this dependence.
+
+Let $y$ denote counts, $m$ the observation mask, $D$ the public measurement design, and $\nu$ five instrument parameters: peak width, zero shift, intensity scale, background level, and background slope. The likelihood and posterior with unknown instrument parameters are
+\begin{equation}
+\begin{aligned}
+p(y\mid\theta,\nu,D,m)&=\prod_{i:m_i=1}\operatorname{Poisson}\!\left(y_i;\mu_i(\theta,\nu,D)\right),\\
+p(\theta\mid y,D,m)&\propto p(\theta)\int p(y\mid\theta,\nu,D,m)\,p(\nu\mid D)\,d\nu.
+\end{aligned}\label{eq:posterior}
+\end{equation}
+The \emph{blind} track uses this marginal posterior. In the \emph{calibrated} track, $\nu$ is observed and the likelihood is conditioned on it. Each lattice parameter has an independent uniform prior within $\pm5\%$ of its reference value. Only observed bins contribute evidence.
+
+A conditional generator $q_\phi(\theta\mid x)$ approximates this posterior, where $x=(y,m,D)$ also includes $\nu$ when observed. For example, the cVAE samples a latent variable $z$ from a learned conditional prior and then samples the cell from its decoder:
+\begin{equation}
+q_\phi(\theta\mid x)=\int p_\eta(\theta\mid z,h(x))\,p_\psi(z\mid h(x))\,dz.
+\label{eq:generator}
+\end{equation}
+The encoder $h$ is a 1D ConvNeXt \citep{liu2022convnext,andrejevic2026alphadiffract} that processes log counts, masks, absolute angular positions, and public metadata. Our cVAE uses eight latent dimensions and a correlated logit-normal decoder. Alternative proposal heads are an eight-component full-covariance MDN and a six-layer bounded NSF. Each uses the same encoder architecture, trained separately. MDN and NSF minimize negative conditional log likelihood; cVAE maximizes a variational lower bound with KL warmup. A SmoothL1 point regressor provides an accuracy baseline. Architecture and optimization details appear in Appendix~\ref{app:protocol}.
+
+\subsection{Physical Particle Refinement}
+We draw $S=256$ initial lattice particles from the fitted generator. In the blind track, each is paired with an independent draw from the public instrument prior; refinement then updates all seven variables jointly. A PyTorch diffraction operator computes parameter-dependent scattering factors, peak positions, strengths, profiles, and backgrounds, providing gradients of the masked Poisson likelihood. Independent spectrum and finite-difference checks validate the operator (Appendix~\ref{app:refinement}).
+
+Each physical variable is mapped through its prior cumulative distribution function to $u\in(0,1)$, then to logits $t=\operatorname{logit}(u)$. This handles both bounded uniform priors and the log-uniform intensity prior. Since the prior density is uniform in $u$, the transformed target is
+\begin{equation}
+\log\pi(t)=\log p(y\mid u(t),D,m)+\sum_j\log[u_j(1-u_j)]+\mathrm{const}.
+\label{eq:target}
+\end{equation}
+The Jacobian term accounts for the coordinate change. We standardize logits using the initial particle means and standard deviations, fixed throughout refinement, obtaining coordinates $w$. With a radial basis kernel $k$, the SVGD direction for particle $i$ is
+\begin{equation}
+v_i=\frac1S\sum_{j=1}^{S}\left[k(w_j,w_i)\nabla_{w_j}\log\pi(w_j)
+             +\nabla_{w_j}k(w_j,w_i)\right].\label{eq:svgd}
+\end{equation}
+The first term moves particles toward higher posterior density; the second separates nearby particles. We use median-distance bandwidths and RMS-normalized updates with step size 0.03, fixed before testing. After five or ten steps, the lattice coordinates define the output empirical distribution $Q_S=S^{-1}\sum_s\delta_{\theta_s}$. Discarding instrument coordinates gives its lattice marginal. The generator supplies initialization, and the physical posterior supplies the refinement target.
+
+Ten steps require 2,560 additional likelihood evaluations per spectrum. We compare this with two controls at the same likelihood-evaluation count: ten gradient-only steps with the same normalization, and Top-K selection of the 256 highest-likelihood candidates from 2,560 generated candidates. Derivative and kernel costs are measured separately through runtime. A complementary study of physical losses during training appears in Appendix~\ref{app:training}.
+
+\subsection{Benchmark, References, and Evaluation}\label{sec:evaluation}
+Each material--track configuration contains 5,000 training structures, 512 validation structures, and 512 test structures, with disjoint identities. Training uses two spectra per structure: one from a full/broad-window suite (v0.1), and one from a low-count, narrow-window suite (v0.2). We focus on v0.2: three exposures, $E\in\{100,300,1000\}$, crossed with single- and two-window designs. Rutile uses $[33,39]^\circ$ or $[33,39]\cup[52,57]^\circ$; ZnO uses $[45,50]^\circ$ or $[33,37]\cup[45,50]^\circ$. These windows are independent of the true cell. The blind and calibrated v0.2 tracks share observations and differ in instrument information. Data and tools are available online.\footnote{\href{https://huggingface.co/datasets/smgjch/PXRD-LatticeBench}{PXRD-LatticeBench data} and \href{https://github.com/smgjch/xrd_inverse}{benchmark tools}.}
+
+All models use training seed 0, AdamW, and at most 100 epochs. Generative checkpoints minimize validation energy score using 256 fixed draws. Refinement and physical-reference comparisons use the same 128 test structures selected by a fixed identity hash, giving 768 v0.2 spectra per configuration. Calibrated numerical references use adaptive grid integration; blind references use four independent annealed sequential Monte Carlo runs over $(\theta,\nu)$. Grid refinement, cross-run agreement, and effective sample size assess numerical stability (Appendix~\ref{app:numerics}).
+
+Point estimates are marginal sample medians, scored by mean relative error (MRE) over $a,c$. Distribution quality uses the energy score \citep{gneiting2007proper},
+\begin{equation}
+\ES(Q,\theta^*)=\mathbb E\|r(\Theta)-r(\theta^*)\|_2
+-\tfrac12\mathbb E\|r(\Theta)-r(\Theta')\|_2,
+\end{equation}
+where $r$ normalizes parameters by their prior ranges and $\Theta,\Theta'$ are independent draws from $Q$. Refinement comparisons evaluate the empirical distribution using all particle pairs, equally for raw samples, refined samples, and numerical references. We report average marginal 90\% coverage ($C_{90}$), interval width as a percentage of the prior range ($W_{90}$), and energy distance to the reference distribution. Paired 95\% intervals use 2,000 bootstrap resamples of structure identities, keeping repeated conditions together. They measure test-structure variation for the fitted seed-0 models.
+
+\section{Results}
+\subsection{Refinement Improves Three Generative Families}
+Ten SVGD steps improve energy score in all 12 combinations of MDN, NSF, and cVAE with the four material--track configurations. Every paired ES interval lies below zero (Figure~\ref{fig:summary}a). For cVAE, relative reductions are 5.0\%, 9.2\%, 3.9\%, and 6.0\% in rutile/blind, rutile/calibrated, ZnO/blind, and ZnO/calibrated, respectively. Point errors also decrease in all four cases (Table~\ref{tab:refinement}). These gains come from applying the same physical update to the existing generators.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{generated/information_and_refinement.pdf}
+\caption{\textbf{Refinement gains and observation information.} (a) SVGD10-minus-raw empirical ES, with 95\% paired structure-bootstrap intervals; negative changes favor refinement. (b) Numerical-reference MRE for single- and two-window observations, averaged over exposures (log scale). Both panels use the same 128-structure view. R/Z denote rutile/ZnO; B/C denote blind/calibrated.}
+\label{fig:summary}
+\end{figure}
+
+\begin{table}[!ht]
+\centering\small\setlength{\tabcolsep}{7pt}
+\caption{cVAE refinement and numerical reference on the same 128 structures, v0.2. All ES values use the empirical distribution. Coverage and width are percentages.}
+\label{tab:refinement}
+\begin{tabular}{llrrrr}\toprule
+Config. & Distribution & MRE (\%) $\downarrow$ & ES $\downarrow$ & $C_{90}$ & $W_{90}$ \\ \midrule
+\tablerows{generated/refinement_rows.tex}
+\bottomrule\end{tabular}
+\end{table}
+
+Direct comparisons to numerical posteriors show that the refined samples also better approximate the target distribution. Across the four configurations, cVAE-to-reference energy distance decreases by 0.00380--0.01060, with paired intervals below zero after retaining only observations that pass reference-convergence checks (Appendix~\ref{app:refinement}). Thus, refinement improves both the score against the true cell and agreement with the reference distribution. Numerical references still have lower ES, locating a remaining approximation gap.
+
+The shared-encoder proposals already achieve 90--94\% marginal coverage on the full v0.2 test set (Appendix~\ref{app:baselines}). NSF has the lowest raw ES in three configurations, and cVAE in rutile/calibrated; all three families benefit from refinement. The gain is therefore useful beyond a particular generative head.
+
+\subsection{Particle Interactions Retain More Parameter Coverage}
+The controls separate improved spectrum fitting from the spread of plausible cells. In rutile/calibrated, Top-K ranking attains MRE 0.297\% and ES 0.03323, below SVGD10's 0.343\% and 0.03720, but covers only 74.67\% of true parameter values in its nominal 90\% intervals. SVGD10 covers 93.36\%. Top-K keeps a narrow portion of the candidate distribution, which can improve central predictions while losing plausible parameter values.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{generated/posterior_geometry.pdf}
+\caption{\textbf{Refinement along a physical uncertainty ridge.} Gray outlines are numerical-reference samples; blue points are raw cVAE, SVGD10, or Top-K samples. Coordinates are normalized by the prior ranges. This ZnO/calibrated single-window example at exposure 300 was selected at median reference elongation.}
+\label{fig:geometry}
+\end{figure}
+
+Removing particle interactions gives the gradient-only control. At ten steps, SVGD has slightly lower ES and higher coverage than this control in all four cVAE configurations. In rutile/calibrated, coverage is 93.36\% for SVGD and 90.82\% for gradient-only updates; in rutile/blind it is 88.67\% and 85.68\%. Figure~\ref{fig:geometry} shows the resulting sample geometry alongside likelihood ranking. The full comparison, including five-step updates, appears in Appendix~\ref{app:refinement}.
+
+Coverage also depends on the initial proposal and instrument uncertainty. Rutile/blind cVAE coverage decreases from 91.99\% to 88.67\% after SVGD10, while its intervals narrow from 17.88\% to 15.71\% of the prior range. For ZnO/calibrated, width decreases from 37.33\% to 32.94\% with coverage near 94\%. Reading score, coverage, and width together exposes these different responses to the same refinement budget.
+
+Projection onto the numerical reference's covariance axes makes the change more precise (Table~\ref{tab:geometry}). The minor axis measures spread across the ridge, and the major axis measures its length. For each observation, we divide the generated 90\% interval width along each axis by the corresponding reference width; one denotes matching widths. SVGD reduces excess spread across the ridge more strongly than along it. For ZnO/calibrated, the mean across-ridge ratio falls from 11.62 to 4.36, while the along-ridge ratio moves from 1.22 to 1.08. This explains how refinement can improve physical consistency while retaining the broad direction of uncertainty.
+
+\begin{table}[!ht]
+\centering\small\setlength{\tabcolsep}{11pt}
+\caption{cVAE width divided by numerical-reference width, averaged over single-window observations passing convergence checks. A ratio of one matches the reference width.}
+\label{tab:geometry}
+\begin{tabular}{lrrrr}\toprule
+ & \multicolumn{2}{c}{Across the ridge} & \multicolumn{2}{c}{Along the ridge}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Config. & Raw & SVGD10 & Raw & SVGD10\\\midrule
+\tablerows{generated/geometry_rows.tex}
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{samepage}
+On one Ascend accelerator, generating 256 cVAE samples for 768 spectra takes 0.69--0.76~s; generation plus ten refinement steps takes 15.94--22.22~s, or about 21--29~ms per spectrum in the measured batches. Top-K takes 7.61--9.64~s. The added derivative and particle-interaction computations account for the different runtimes at matched likelihood-evaluation counts.\par
+\end{samepage}
+
+\subsection{Physical References Separate Ambiguity from Model Error}
+Numerical inference shows what the observed angles can resolve. For ZnO/calibrated, adding the second window reduces reference MRE from 1.4745\% to 0.0422\% and interval width from 54.8\% to 1.7\% of the prior range (Figure~\ref{fig:summary}b). With unknown instrument parameters, the corresponding errors are 1.5849\% and 0.0927\%. Substantial uncertainty remains under a single window even when inference follows the specified physical model.
+
+This uncertainty mainly forms a continuous ridge of correlated $(a,c)$ values. In the single-window reference audit, separated modes with at least 1\% probability mass occur in 3.39\% of rutile/calibrated and 5.47\% of rutile/blind observations, and in none of the ZnO observations. The generative model's main task in these cases is to represent correlation and spread along that ridge. Refinement can tighten the distribution across the ridge while the unconstrained direction remains broad.
+
+Where observations are more informative, there is a larger opportunity to improve the generator. In ZnO/calibrated with two windows, raw cVAE MRE is 0.1443\%, compared with 0.0422\% for the numerical reference. The reference comparisons therefore distinguish two useful interventions: improve inference where information is available, and collect another informative window where it is missing.
+
+\FloatBarrier
+\section{Future Work}
+We will evaluate the fixed refinement procedure across training seeds and a fresh confirmation set, and select refinement length on validation data while tracking blind-track coverage. Further work will improve proposals for joint lattice--instrument inference, test richer peak and background models on experimental PXRD, and extend to additional prototypes. Numerical references also motivate adaptive scan selection: choose the next window to constrain the parameter direction that remains uncertain after the first observation.
+
+\section{Contribution Statement \& Use of AI Statement}
+\paragraph{Contribution statement.}
+All three authors contributed equally (one third each). Ru Yi implemented and refined cVAE, evaluated cVAE and MDN, and contributed to the manuscript and presentation. Hu Jucheng implemented the other baselines, the cVAE with physics-based postprocessing, ablation studies, and analysis. Yan Yitao contributed to the physics-based baseline, the shared refinement pipeline, and the XRD scan-design experiments.
+\paragraph{Use of AI statement.}
+OpenAI Codex and Google Gemini assisted brainstorming, literature organization, and writing. Codex also assisted implementation, analysis scripts, figure preparation, and manuscript revision. The authors are responsible for the experiments, interpretation, and final content.
+\label{main:end}
+
+\clearpage
+\bibliographystyle{iclr2027_conference}
+\bibliography{references}
+\clearpage
+\appendix
+\input{appendix.tex}
+\end{document}

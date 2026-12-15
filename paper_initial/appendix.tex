@@ -1,0 +1,164 @@
+\section{Benchmark and Model Details}\label{app:protocol}
+\subsection{Simulation and Splits}
+The reference cells are $(a,c)=(4.5937,2.9587)$~\AA\ for rutile and $(3.2495,5.2069)$~\AA\ for ZnO, with internal coordinates fixed at 0.305 and 0.3825, respectively. Each lattice prior is independent uniform over 95--105\% of the reference parameter. In v0.2, nuisance parameters are FWHM $w\sim U(0.15,0.60)^\circ$, zero shift $\delta\sim U(-0.10,0.10)^\circ$, intensity scale $s\sim\operatorname{LogU}(0.7,1.3)$, background density $b_0\sim U(0.003,0.02)/{}^\circ$, and background slope $b_1\sim U(-0.4,0.4)$. Exposure scales expected counts; it is not the total count in a spectrum.
+
+Each training structure has two fixed observations, one from each suite. Each validation/test structure has six conditions from each suite. The v0.1 conditions comprise full patterns at exposures $10^5,10^4,10^3$, 30\% and 50\% block masking at $10^4$, and the $[25,45]^\circ$ window at $10^4$. The six v0.2 conditions are specified in Section~\ref{sec:evaluation}. Five additional stress conditions cover broader peaks, pseudo-Voigt profiles, missing peaks, an extreme window, and no signal. The physical-reference subset contains 128 structures and 2,176 spectra per configuration across all 17 conditions; its v0.2 portion contains 768 spectra. Results in the main refinement comparison use only this v0.2 portion.
+
+The full benchmark comparison uses 512 structures, whereas all comparisons to numerical references use the same 128 selected structures. Test labels in the public release are accessible for reproducible scoring. Model fitting and checkpoint selection use training and validation data; the reported pilot test has served as a development evaluation. A separate confirmation release is planned.
+
+\subsection{Architecture and Optimization}
+Inputs have three channels: $\log(1+y)/\log(1+E)$, the mask, and normalized absolute angle. Seven public metadata features encode the measurement setting and available instrument information. The shared ConvNeXt encoder uses a stride-4 stem, channels $(48,96,192)$, block depths $(2,2,4)$, and position-preserving pooling into 16 angular segments. A 32-dimensional metadata representation is concatenated before projection to a 128-dimensional context. Its architecture is adapted from the OpenAlphaDiffract implementation \citep{andrejevic2026alphadiffract}.
+
+The bounded MDN represents an eight-component full-covariance Gaussian mixture in the logits of prior-normalized $(a,c)$, with the exact change-of-variable Jacobian. NSF uses six bounded rational-quadratic spline coupling layers with eight bins each and a uniform base. The cVAE has a latent dimension of eight, a conditional Gaussian prior, a recognition network, and a full-covariance logit-normal decoder. Its KL weight increases linearly to one over 15 epochs. Parameter counts are 3,085,282 (point regressor), 3,124,240 (MDN), 3,303,286 (NSF), and 3,190,405 (cVAE).
+
+Training uses seed 0, batch size 128, AdamW, and a maximum of 100 epochs on one Ascend910B2-series accelerator. MDN and cVAE use learning rate $3\times10^{-4}$, weight decay $10^{-4}$, cosine decay after three warmup epochs, and gradient-norm clipping at five. Generative models are selected by validation ES with 256 fixed base draws, evaluated every five epochs; cVAE selection uses the full KL weight. The four cVAE checkpoints are selected at epoch 100. The point model uses validation MAE and may stop early. No extra simulated training observations or external pretraining are used for these baselines.
+
+\subsection{Shared-Encoder Baselines}\label{app:baselines}
+Table~\ref{tab:benchmark} reports the full-view baseline comparison. The point regressor has the lowest MRE in three configurations, and NSF in rutile/blind. Among the generative heads, cVAE has the lowest mean ES in rutile/calibrated; NSF has the lowest mean in the other three configurations. The paired cVAE-minus-NSF ES difference in rutile/calibrated is $-0.00193$ (95\% CI $[-0.00295,-0.00091]$); the difference in ZnO/blind spans zero. Coverage is 90--94\% across the generative models. This aligned comparison supplies the proposals used in the main refinement experiment.
+
+\begin{table}[!ht]
+\centering\small\setlength{\tabcolsep}{8pt}
+\caption{Shared-encoder baselines on v0.2, full view (512 test structures). Bold marks the lowest mean MRE or independent-pair ES per configuration. Coverage and width are percentages.}
+\label{tab:benchmark}
+\begin{tabular}{llrrrr}\toprule
+Config. & Model & MRE (\%) $\downarrow$ & ES $\downarrow$ & $C_{90}$ & $W_{90}$ \\ \midrule
+\tablerows{generated/fair_rows.tex}
+\bottomrule\end{tabular}
+\end{table}
+
+\subsection{Scores and Statistical Units}
+For $N$ observations, MRE is $100(2N)^{-1}\sum_{n,k}|\widehat\theta_{nk}-\theta^*_{nk}|/|\theta^*_{nk}|$. Point predictions from distributions are coordinate-wise sample medians. $C_{90}$ averages the two marginal 90\% coverages; $W_{90}$ averages their widths divided by the corresponding prior ranges. With 256 uniform-prior draws, expected finite-sample coverage and width are approximately 89.3\%.
+
+For raw independent posterior draws, the benchmark estimates ES with independent pairs from the two halves of the sample set. For refinement and its raw/reference comparators, it evaluates the empirical measure $Q_S=S^{-1}\sum_s\delta_{\theta_s}$ exactly:
+\begin{equation}
+\ES(Q_S,\theta^*)=\frac1S\sum_s\|r(\theta_s)-r(\theta^*)\|_2
+-\frac1{2S^2}\sum_{s,t}\|r(\theta_s)-r(\theta_t)\|_2.
+\end{equation}
+This evaluates a finite particle distribution, including its dependent particles after refinement. The two estimators explain the small differences between raw ES values in the baseline and refinement analyses, in addition to their different test views. Every paired comparison keeps its view and estimator fixed.
+
+Bootstrap resampling is over independent structure identities, with all observations of a sampled structure retained together. We use 2,000 resamples. Reported intervals are pointwise, without multiplicity adjustment; they quantify test-structure variation conditional on the fitted seed-0 models.
+
+\section{Numerical Posterior References}\label{app:numerics}
+Calibrated inference uses the forward likelihood on global grids of $33^2$, $65^2$, and $129^2$ cells, followed by recursive $4\times4$ refinement around cells carrying cumulative mass 0.999999 or lying within 25 log-likelihood units of the maximum. Marginal quantiles are integrated from the resulting piecewise-uniform cells. Convergence requires mean changes below 0.1\% of a prior range, interval-endpoint changes below 0.5\%, and mode-mass changes below 0.01. All 4,352 calibrated observations pass these checks.
+
+Blind inference integrates the five nuisance parameters by running four independent adaptive-temperature sequential Monte Carlo samplers in the seven-dimensional joint space. Each starts with 512 particles and uses differential-evolution and covariance-based Metropolis--Hastings moves. Difficult cases increase to 2,048 particles per run and 16 mutation steps per temperature. Checks require $\hat R\le1.03$, combined effective sample size at least 450, cross-half mean discrepancy at most $0.15$ posterior standard deviations, and mode-mass discrepancy below 0.03. Of 4,352 blind observations, 4,349 meet all thresholds. Two of the three remaining observations lie in the v0.2 subset, one per material. Table~\ref{tab:distance} reports the sensitivity analysis that excludes them.
+
+The full audit therefore accepts 8,701 of 8,704 observations. These checks assess numerical stability under the specified simulator and prior. The no-signal case has an analytic reference: when every mask entry is zero, the posterior is the prior. Separated modes are counted only when their mass is at least 0.01; the main-text percentages refer to the single-window conditions of the fixed reference subset.
+
+\begin{table}[!ht]
+\centering\small\setlength{\tabcolsep}{7pt}
+\caption{Physical point estimates and marginal-posterior medians on v0.2, 128 structures. Blind point estimates maximize jointly over lattice and nuisance parameters (profile MAP). Calibrated estimates maximize the two-dimensional posterior.}
+\label{tab:map}
+\begin{tabular}{lrrr}\toprule
+Configuration & Posterior-median MRE (\%) & MAP/profile-MAP MRE (\%) & Reference $C_{90}$ (\%)\\\midrule
+R-B & 0.3156 & 0.4313 & 88.15\\
+R-C & 0.2262 & 0.3076 & 90.23\\
+Z-B & 0.8388 & 1.0251 & 88.87\\
+Z-C & 0.7583 & 1.1687 & 88.61\\
+\bottomrule\end{tabular}
+\end{table}
+
+Marginal-posterior medians have lower observed MRE than the corresponding MAP estimates in all four configurations (Table~\ref{tab:map}). In blind inference, integrating over nuisance parameters accounts for the volume of compatible instrument settings; profile maximization instead selects a single joint optimum.
+
+\section{Refinement Implementation and Additional Results}\label{app:refinement}
+\subsection{Coordinates, Gradients, and Budget}
+The prior-CDF and logit transformations define the target in Eq.~\ref{eq:target}. Initial logit means and standard deviations define a fixed affine coordinate $w=(t-\bar t_0)/s_0$, with each $s_0$ clipped to $[0.05,3]$. An RBF kernel uses $k(w_i,w_j)=\exp(-\|w_i-w_j\|^2/h)$, where $h$ is the median squared pairwise distance divided by $\log(S+1)$, lower bounded by $10^{-4}$. If $v^{(t)}$ is the direction in Eq.~\ref{eq:svgd}, updates are
+\begin{equation}
+A^{(t+1)}=0.9A^{(t)}+0.1(v^{(t)})^2,\qquad
+w^{(t+1)}=w^{(t)}+0.03\,v^{(t)}/(\sqrt{A^{(t+1)}}+10^{-8}),
+\end{equation}
+elementwise, starting from $A^{(0)}=0$. The gradient-only control replaces the Stein direction by $\nabla_w\log\pi(w)$ with the same normalization. Top-K ranks by likelihood in prior-CDF coordinates.
+
+The differentiable operator computes scattering factors, reflection positions and strengths, normalization, backgrounds, and Gaussian profiles online. Fixed structure coefficients are precomputed. Reflection cutoffs, weak-peak thresholds, and merging rules make the operator piecewise differentiable. Independent spectral comparisons and finite-difference checks cover all seven variables. Maximum count discrepancies on the accelerator are approximately $8.68\times10^{-4}$ for rutile and $1.14\times10^{-3}$ for ZnO; CPU/accelerator five-step trajectories differ by at most $5.43\times10^{-6}$ in prior coordinates in the checked cases.
+
+SVGD10, the gradient-only control, and Top-K each use 2,560 additional likelihood evaluations per observation. Gradient methods also require derivatives, and SVGD requires particle interactions. Table~\ref{tab:timing} measures these differences on the same accelerator. Timings include proposal generation and computation; they exclude data loading, scoring, and file writes.
+
+\begin{table}[!ht]
+\centering\small\setlength{\tabcolsep}{9pt}
+\caption{cVAE inference time in seconds for 768 spectra and 256 returned particles.}
+\label{tab:timing}
+\begin{tabular}{lrrrrr}\toprule
+Configuration & Raw & SVGD5 & SVGD10 & Gradient only & Top-K\\\midrule
+\tablerows{generated/timing_rows.tex}
+\bottomrule\end{tabular}
+\end{table}
+
+\subsection{Controls and Direct Reference Comparison}
+Table~\ref{tab:controls} gives the complete cVAE comparison. Five steps already improve ES in each configuration. Top-K can provide a lower ES while retaining a narrower portion of the plausible parameter range, as reflected in its coverage. SVGD retains higher coverage than gradient-only updates in all four cVAE configurations at ten steps.
+
+\begin{table}[!ht]
+\centering\small\setlength{\tabcolsep}{8pt}
+\caption{cVAE refinement controls on v0.2, 128 structures. ES uses the empirical distribution; coverage and width are percentages.}
+\label{tab:controls}
+\begin{tabular}{llrrrr}\toprule
+Configuration & Method & MRE (\%) & ES & $C_{90}$ & $W_{90}$\\\midrule
+\tablerows{generated/control_rows.tex}
+\bottomrule\end{tabular}
+\end{table}
+
+For two distributions in prior-normalized coordinates, energy distance is
+\begin{equation}
+\operatorname{ED}(Q,P)=2\mathbb{E}\|X-Y\|-\mathbb{E}\|X-X'\|-\mathbb{E}\|Y-Y'\|.
+\end{equation}
+We evaluate all pairs of generated and finite numerical-reference samples, retaining only observations that pass convergence checks (Table~\ref{tab:distance}).
+
+\begin{table}[!ht]
+\centering\small\setlength{\tabcolsep}{9pt}
+\caption{Change in cVAE-to-reference energy distance after SVGD10, with 95\% paired structure-bootstrap intervals. Only observations meeting reference-convergence checks are retained.}
+\label{tab:distance}
+\begin{tabular}{llr}\toprule
+Configuration & $\Delta$ED [95\% CI] & Excluded observations\\\midrule
+\tablerows{generated/distance_rows.tex}
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{table}[!htb]
+\centering\small\setlength{\tabcolsep}{6pt}
+\caption{SVGD10-minus-raw empirical ES $\times10^3$ [95\% paired CI], 128 structures.}
+\label{tab:allpaired}
+\begin{tabular}{lrrr}\toprule
+Config. & MDN & NSF & cVAE\\\midrule
+\tablerows{generated/baseline_paired_rows.tex}
+\bottomrule\end{tabular}
+\end{table}
+
+\FloatBarrier
+\section{Training-Time Physical Objectives}\label{app:training}
+\subsection{Matched Continuation Experiment}
+Each 100-epoch cVAE continues for 30 epochs on the existing 5,000 v0.2 training spectra. AdamW uses learning rate $5\times10^{-5}$, batch size 128, cosine decay to 10\%, and gradient-norm cap five. Checkpoints minimize ES on all 3,072 v0.2 validation spectra using 256 fixed draws.
+
+Calibrated models retain two outputs. Blind models predict seven prior-CDF coordinates through a correlated lattice block and a diagonal nuisance block, conditioned on a shared latent variable. All blind variants, including the continuation baseline, receive the same training nuisance supervision. Retaining the lattice coordinates marginalizes their learned joint distribution.
+
+Residual feedback adds masked predicted log counts and log-count residuals, using a frozen initial cVAE and the public nuisance-prior center for blind observations. A zero-initialized extra stem preserves the initial encoder output.
+
+The variational physical objective uses $L=16$ latent draws from the conditional prior to form
+\begin{equation}
+q_L(u\mid y)=\frac1L\sum_{\ell=1}^{L}p_\eta(u\mid z_\ell,y),\qquad
+\mathcal L_{\mathrm{phys}}=\mathbb E_{u\sim q_L}\!\left[-\log p(y\mid u)+\log q_L(u\mid y)\right].
+\end{equation}
+The finite-mixture density includes the logistic Jacobian. We draw one reparameterized output per component and evaluate the physical term on 16 observations per batch, ramping its coefficient over five epochs. Averaged over latent draws, this finite-mixture reverse KL upper-bounds that of the continuous marginal decoder.
+
+\subsection{Results}
+Six matched variants test continuation alone, feedback alone, variational physics (VI, weight 0.01), feedback plus VI, feedback plus a likelihood-only penalty (weight 0.01), and feedback plus VI at weight 0.1. Table~\ref{tab:training} reports their results; Table~\ref{tab:selected} compares the validation-selected physical variant against the continuation baseline. The selected variant improves ES with a paired interval below zero only in Z-C. Increasing the physical weight reduces coverage in several configurations, especially Z-B.
+
+\begin{table}[!ht]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Training-time ablations: each cell is independent-pair ES / $C_{90}$ (\%). All models use the 128-structure v0.2 test view and matched continuation budgets.}
+\label{tab:training}
+\begin{tabular}{lrrrr}\toprule
+Variant & R-B & R-C & Z-B & Z-C\\\midrule
+\tablerows{generated/training_transposed_rows.tex}
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{table}[!ht]
+\centering\small\setlength{\tabcolsep}{6pt}
+\caption{Validation-selected physical variants relative to matched continuation. Selection is among VI .01, feedback+VI .01, and feedback+VI .1. Negative ES differences favor the physical variant.}
+\label{tab:selected}
+\begin{tabular}{lllr}\toprule
+Config. & Selected variant & $\Delta$ES [95\% CI] & $C_{90}$ base / selected\\\midrule
+\tablerows{generated/training_selected_rows.tex}
+\bottomrule\end{tabular}
+\end{table}
+
+At weight 0.01, the entropy term changes ES by at most 0.000019 and coverage by at most 0.13 percentage points. Its incremental effect is small within this continuation budget. The stronger physical weight reduces coverage, motivating closer study of the loss and gradient scales.

@@ -1,0 +1,24 @@
+{
+  "scope": "pilot_only",
+  "authority": "User cancelled main after compute estimate",
+  "cancelled": [
+    "main data generation",
+    "main_physics128",
+    "three-seed main training",
+    "data scaling"
+  ],
+  "preserved": [
+    "matched Pilot controls",
+    "P1 stop decision",
+    "P2 validation calibration",
+    "point physics control",
+    "P3 fallback",
+    "four nonempty OOD audits",
+    "calibration and ridge diagnostics",
+    "Pilot structure bootstrap and reproducible report"
+  ],
+  "main_jobs_submitted": 0,
+  "formal_confirmatory_claim": false,
+  "seed_sd": "not available: one training seed",
+  "preregistered_main_hypotheses": "cancelled; pilot comparisons exploratory, with Holm adjustment labelled exploratory"
+}

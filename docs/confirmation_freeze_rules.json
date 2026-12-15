@@ -1,0 +1,11 @@
+{
+  "declared_before_reading_pilot_confound_results": true,
+  "joint_head_main_inclusion": "Include the no-physics 7D family only if its val128 ES point estimate beats matched 2D in both Blind configurations and its absolute C90 error is no more than 1 percentage point worse in each; this is model selection, not proof of a causal gain.",
+  "p2_tuning_proposal": "Use selected no-physics head family; still archive the 7D-versus-2D comparison. All Blind SVGD states have 7 coordinates; theta-only proposals initialize nuisance from the public prior.",
+  "p1_main_representative": "Choose between the old validation-selected L16 policy and the single L64 correction by mean val128 ES relative to the matched base across four configurations. If the L64 stop rule fails, perform no additional P1 tuning; carry the selected representative as a declared negative-result comparator.",
+  "svgd_primary_budget": "Exactly 256 particles and 10 steps; 5- and 20-step results are diagnostic and do not enter the 2560-forward main board.",
+  "main_training_budget": "Each accelerator job has a hard 14400-second cap. Estimate throughput before scheduling complete 100-epoch baseline and matched 30-epoch continuation groups; never call a time-limited partial fit complete.",
+  "main_physics_reference": "Compute numerical reference on all 128 hash-selected structures and all existing conditions, with per-observation diagnostics and escalation for uncertified Blind results. Report residual non-certification rather than suppressing observations.",
+  "formal_primary_seed_pooling": "Average per-observation metrics over the three fixed seeds, then cluster-bootstrap structure IDs. Also report each seed's structure CI and separate sample standard deviation across seeds. Do not concatenate samples across seeds and call them iid.",
+  "formal_p_value": "Two-sided studentized structure-level paired t test on seed-averaged per-structure ES differences; Holm correction over the 16 predeclared method/config hypotheses. Cluster bootstrap CIs are reported separately."
+}

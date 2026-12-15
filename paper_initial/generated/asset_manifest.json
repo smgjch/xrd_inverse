@@ -1,0 +1,13 @@
+{
+  "table_sources": [
+    "results/matrix.csv",
+    "results/paired_comparisons.json",
+    "results/reference_comparison/paired.json",
+    "results/PXRD_LatticeBench_progress_2026-11-26.tex"
+  ],
+  "main_paired_comparisons": 12,
+  "all_paired_comparisons": 16,
+  "geometry_source": "results/reference_comparison/ridge_zno_calibrated_q50.pdf",
+  "geometry_selection": "Certified ZnO/calibrated single-window exposure-300 observation at median reference elongation",
+  "geometry_observation_id": "zno:test:00000183:hard_mixed_e300:1"
+}

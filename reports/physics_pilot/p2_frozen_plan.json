@@ -1,0 +1,19 @@
+{
+  "step_size": 0.03,
+  "steps": [
+    5,
+    10
+  ],
+  "particles": 256,
+  "topk_pool": 2560,
+  "methods": [
+    "mdn",
+    "nsf",
+    "cvae",
+    "p1"
+  ],
+  "test_view": "physics128 v2, 128 structures",
+  "selection": "step size predeclared; no step-size sweep or test selection",
+  "iid": false,
+  "protocol_changed": false
+}

@@ -67,3 +67,16 @@ id_ed25519*
 /docs/验证记录.md
 
 # Keep source, lockfiles, CIF text, docs, and report CSV/JSON/Markdown.
+
+# Paper build products; keep the reviewed PDF and bibliography.
+*.aux
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz
+/paper_initial/review/mpl_cache/
+/paper_initial/generated/*.png
+# Small frozen per-observation diagnostics required by the paper verifier.
+!/reports/physics_pilot/reference_comparison/*_p2_step0.03__test__cvae__raw.npz
+!/reports/physics_pilot/reference_comparison/*_p2_step0.03__test__cvae__svgd10.npz

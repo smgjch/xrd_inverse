@@ -1,0 +1,64 @@
+[
+  {
+    "url": "https://arxiv.org/abs/1608.04471",
+    "title": "Stein Variational Gradient Descent: A General Purpose Bayesian Inference Algorithm",
+    "authors": [
+      "Liu, Qiang",
+      "Wang, Dilin"
+    ]
+  },
+  {
+    "url": "https://arxiv.org/abs/2406.10796",
+    "title": "Ab Initio Structure Solutions from Nanocrystalline Powder Diffraction Data",
+    "authors": [
+      "Guo, Gabe",
+      "Saidi, Tristan",
+      "Terban, Maxwell",
+      "Valsecchi, Michele",
+      "Billinge, Simon JL",
+      "Lipson, Hod"
+    ]
+  },
+  {
+    "url": "https://arxiv.org/abs/2409.04727",
+    "title": "Powder Diffraction Crystal Structure Determination Using Generative Models",
+    "authors": [
+      "Li, Qi",
+      "Jiao, Rui",
+      "Wu, Liming",
+      "Zhu, Tiannian",
+      "Huang, Wenbing",
+      "Jin, Shifeng",
+      "Liu, Yang",
+      "Weng, Hongming",
+      "Chen, Xiaolong"
+    ]
+  },
+  {
+    "url": "https://arxiv.org/abs/2603.23367",
+    "title": "AlphaDiffract: Automated Crystallographic Analysis of Powder X-ray Diffraction Data",
+    "authors": [
+      "Andrejevic, Nina",
+      "Du, Ming",
+      "Sharma, Hemant",
+      "Horwath, James P.",
+      "Luo, Aileen",
+      "Yin, Xiangyu",
+      "Prince, Michael",
+      "Toby, Brian H.",
+      "Cherukara, Mathew J."
+    ]
+  },
+  {
+    "url": "https://arxiv.org/abs/2201.03545",
+    "title": "A ConvNet for the 2020s",
+    "authors": [
+      "Liu, Zhuang",
+      "Mao, Hanzi",
+      "Wu, Chao-Yuan",
+      "Feichtenhofer, Christoph",
+      "Darrell, Trevor",
+      "Xie, Saining"
+    ]
+  }
+]

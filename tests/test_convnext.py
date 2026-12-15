@@ -73,5 +73,8 @@ def test_gradients_checkpoint_and_context_guard(blind_data, tmp_path, monkeypatc
         Adapter(replace(context, track="calibrated"), path)
     with pytest.raises(ValueError, match="dataset_id"):
         Adapter(replace(context, dataset_id="different"), path)
-    with pytest.raises(ValueError, match="authorized"):
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    with pytest.raises(RuntimeError, match="CUDA requested but unavailable"):
         set_device("cuda:0")
+    with pytest.raises(ValueError, match="authorized"):
+        set_device("unsupported:0")

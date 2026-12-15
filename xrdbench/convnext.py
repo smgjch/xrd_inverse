@@ -111,12 +111,23 @@ def features(batch):
 def set_device(name):
     if name == "cpu":
         return torch.device(name)
+    if name.startswith("cuda:"):
+        if not torch.cuda.is_available():
+            raise RuntimeError("CUDA requested but unavailable")
+        torch.cuda.set_device(name)
+        if "A100" not in torch.cuda.get_device_name():
+            raise RuntimeError("CUDA fallback is configured for A100")
+        torch.backends.cuda.matmul.allow_tf32 = False
+        torch.backends.cudnn.allow_tf32 = False
+        return torch.device(name)
     if not name.startswith("npu:"):
-        raise ValueError("Use CPU or an authorized Ascend910B2 Merlin job")
+        raise ValueError("Use CPU, A100, or an authorized Ascend910B2/910B4 Merlin job")
     import torch_npu  # noqa: F401
     torch.npu.set_device(name)
-    if "910B2" not in torch.npu.get_device_name(torch.npu.current_device()):
-        raise RuntimeError("This project only authorizes Ascend910B2")
+    hardware = torch.npu.get_device_name(torch.npu.current_device())
+    allow_b4 = os.environ.get('XRD_BENCH_ALLOW_910B4') == '1'
+    if '910B2' not in hardware and not (allow_b4 and '910B4' in hardware):
+        raise RuntimeError('Use Ascend910B2 or explicitly configured, validated Ascend910B4 fallback')
     torch.npu.set_compile_mode(jit_compile=False)
     return torch.device(name)
 
@@ -124,6 +135,8 @@ def set_device(name):
 def synchronize(device):
     if str(device).startswith("npu"):
         torch.npu.synchronize()
+    elif str(device).startswith("cuda"):
+        torch.cuda.synchronize(device)
 
 
 def validate_context(context, saved):

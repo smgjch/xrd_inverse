@@ -1,0 +1,61 @@
+{
+  "study": "confirmation_20261204",
+  "base_commit": "7278d5b11ba11aac212e42a5102c7d2b2d276896",
+  "pilot_seed": 0,
+  "stage1": {
+    "continuation_epochs": 30,
+    "initial_epochs": 100,
+    "blind_confound_controls": ["2d_base", "7d_base", "7d_p1"],
+    "reuse_completed_7d_controls": true,
+    "max_new_corrected_p1_fits": 4,
+    "single_p1_correction": "increase finite latent mixture from L16 to L64",
+    "physical_weight": 0.01,
+    "keep_likelihood_temperature": true,
+    "gradient_probe_epochs": [1, 15, 30],
+    "gradient_probe_mixture_sizes": [16, 64],
+    "probe_data": "fixed 16 training observations; no validation nuisance recovery",
+    "p1_stop_rule": "freeze exploration unless selected correction minus matched base has upper paired 95% ES CI < 0 on at least 3/4 val128 configurations",
+    "selection_view": "128 pilot validation structures chosen by physics-view-v1 ID hash",
+    "p2_kernels": ["joint", "block_product"],
+    "p2_schedules": ["constant", "inverse_sqrt_10"],
+    "p2_steps_diagnostic": [5, 10, 20],
+    "p2_primary_steps": 10,
+    "p2_initial_step": 0.03,
+    "p2_particles": 256,
+    "p2_blind_coverage_target_percent": [89, 91],
+    "p2_selection_rule": "on val128 choose lowest ES among 10-step settings with C90 in [89,91]; if infeasible, report failure and choose closest coverage then ES without enlarging grid",
+    "point_refinement": "256 fixed-seed Gaussian theta perturbations of unit sd .01, independent public nuisance prior in Blind, GD10; final marginal median is the sole submitted point"
+  },
+  "stage2": {
+    "fallback": "iid Uniform(theta prior), 256 samples, observation-seeded",
+    "fallback_triggers": ["all mask false (Bayes-exact)", "visible total counts zero (declared heuristic)"],
+    "nonempty_stress_view": "pilot physics128, all four existing OOD/stress conditions",
+    "ood_modes": ["raw", "svgd10", "gd10", "topk"],
+    "nominal_levels": [0.5, 0.8, 0.9, 0.95],
+    "dependent_particle_ranks": "diagnostic rank histograms; not an iid SBC uniformity test",
+    "expected_outcomes_are_hypotheses": true
+  },
+  "stage3": {
+    "dataset_namespace": "main-confirmation-20261204-v1",
+    "structure_counts": {"train": 100000, "val": 10000, "test": 5000},
+    "suite": "v0.1+v0.2",
+    "zero_overlap": "all main split IDs and lattice coordinates disjoint from pilot splits; explicit main/test vs pilot/test prefix and set checks",
+    "seeds": [0, 1, 2],
+    "posterior_samples": 256,
+    "refinement_likelihood_forwards": 2560,
+    "max_npu_allocation_seconds": 14400,
+    "scaling_configs": [["rutile", "calibrated"], ["zno", "blind"]],
+    "scaling_structures": [5000, 25000, 100000],
+    "scaling_seed": 0,
+    "main_test_read_gate": "frozen configuration and data overlap audit must pass before any main test inference/scoring",
+    "confirmation_test_used_for_tuning": false
+  },
+  "stage4": {
+    "seed_summary": "arithmetic mean and sample standard deviation across three training seeds",
+    "structure_ci": "bootstrap all 5000 structure clusters over per-structure metrics averaged across fixed seeds; do not concatenate seeds into 768 iid draws",
+    "primary_hypotheses": "SVGD10 vs raw empirical ES for MDN8, NSF, cVAE, P1 in four configurations (16 hypotheses); optional joint head reported as secondary",
+    "multiplicity": "Holm adjustment within the 16 preregistered main hypotheses; exploratory analyses separately labelled",
+    "boards": ["official iid amortized posterior", "dependent empirical refinement with V-statistic ES"],
+    "supplemental_scan": "outside official scope; archived historical omission disclosed"
+  }
+}

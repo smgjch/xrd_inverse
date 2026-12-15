@@ -1,0 +1,12 @@
+{
+  "svgd_sha256": "db11cd1a91c79a811d07f0bb70e1eda594fc236f11df1aa27b89c37987b4aa29",
+  "rules_sha256": "5a76630e955b73e8015143f6a255ae4e2a2e98d7f475de0df9106457ea6a552d",
+  "joint_selection_sha256": "6c4d9b3a0188b9a09d8bac3a958751a0aee4642cba160957189258962f4d54e5",
+  "p1_decision_sha256": "4355248530bedbaf5aba00abe5d9d293cc843ae01401f10aeeb6533d7290b5dd",
+  "p1_representative": "L16",
+  "p1_val_delta_es": {
+    "p1_l16": -0.0005709711818592533,
+    "p1_l64": -0.0005422378748215506
+  },
+  "hyperparameter_test_tuning_forbidden": true
+}

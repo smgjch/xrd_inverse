@@ -1,0 +1,36 @@
+{
+  "published_on": "2026-12-15",
+  "scope": "single-seed synthetic Pilot; main and multi-seed work cancelled",
+  "source_snapshot": "ee078f6def8481b71c4f50026d53a1cc5b69480a",
+  "paper_snapshot": "frozen P0-P2; follow-up results separate",
+  "paper_pdf_sha256": "9191bf85923b4bf174d86a3d09c27e493a20560b020e6dbe1f506da7a55a6271",
+  "changes_for_publication": [
+    "README and snapshot boundaries",
+    "portable test fixture",
+    "paper asset paths and minimal inputs",
+    "machine-specific metadata prefixes normalized",
+    "one-off historical report installer omitted",
+    "CUDA-unavailable test aligned with current device guard"
+  ],
+  "weights_included": false,
+  "full_predictions_included": false,
+  "validation": {
+    "paper_pages": 12,
+    "main_pages": 6,
+    "tables_regenerated_identically": true,
+    "paper_numerical_and_layout_verifier": "passed",
+    "paper_dependencies": {
+      "numpy": "1.26.4",
+      "matplotlib": "3.9.4",
+      "PyMuPDF": "1.26.5"
+    },
+    "tests_passed": 63,
+    "test_environment": {
+      "python": "3.11.2",
+      "numpy": "1.26.4",
+      "pymatgen": "2024.11.13",
+      "torch": "2.7.1",
+      "device": "CPU"
+    }
+  }
+}

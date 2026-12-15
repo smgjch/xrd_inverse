@@ -1,0 +1,55 @@
+% Frozen source-table excerpts used by the paper asset builder.
+
+\begin{table}[H]\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.17}
+\caption{v0.2 困难域：共享编码器公平起跑线完整主指标（\texttt{full}，512 结构）}\label{tab:fair_v02}
+\begin{tabular}{llrrrrrr}\toprule
+Config & Method & MRE $\downarrow$ & MRE 95\% CI & $S_{0.5}\uparrow$ & ES $\downarrow$ & $C_{90}$ & $W_{90}$ \\ \midrule
+R-B & ConvNeXt1D & 0.3827 & [0.3600, 0.4051] & 75.65 & n/a & n/a & n/a \\
+R-B & ConvNeXt-MDN8 & 0.4166 & [0.3924, 0.4410] & 73.83 & 0.04556 & 92.61 & 17.68 \\
+R-B & ConvNeXt-NSF & \textbf{0.3769} & [0.3551, 0.3993] & 76.46 & \textbf{0.04043} & 91.50 & 15.01 \\
+R-B & ConvNeXt-cVAE & 0.3889 & [0.3665, 0.4106] & 74.48 & 0.04225 & 92.17 & 17.79 \\
+\midrule
+R-C & ConvNeXt1D & \textbf{0.3289} & [0.3057, 0.3524] & 78.12 & n/a & n/a & n/a \\
+R-C & ConvNeXt-MDN8 & 0.4027 & [0.3751, 0.4323] & 73.11 & 0.04363 & 93.34 & 17.67 \\
+R-C & ConvNeXt-NSF & 0.3770 & [0.3537, 0.4016] & 74.80 & 0.04017 & 93.98 & 16.43 \\
+R-C & ConvNeXt-cVAE & 0.3537 & [0.3303, 0.3767] & 75.88 & \textbf{0.03824} & 93.31 & 16.34 \\
+\midrule
+Z-B & ConvNeXt1D & \textbf{0.9160} & [0.8636, 0.9681] & 54.72 & n/a & n/a & n/a \\
+Z-B & ConvNeXt-MDN8 & 0.9445 & [0.8896, 0.9995] & 51.24 & 0.09070 & 91.59 & 35.16 \\
+Z-B & ConvNeXt-NSF & 0.9301 & [0.8760, 0.9841] & 53.26 & \textbf{0.08983} & 90.17 & 33.75 \\
+Z-B & ConvNeXt-cVAE & 0.9347 & [0.8836, 0.9851] & 49.87 & 0.09101 & 91.39 & 37.89 \\
+\midrule
+Z-C & ConvNeXt1D & \textbf{0.8950} & [0.8422, 0.9461] & 56.74 & n/a & n/a & n/a \\
+Z-C & ConvNeXt-MDN8 & 0.9468 & [0.8870, 1.0045] & 52.64 & 0.09082 & 91.81 & 34.87 \\
+Z-C & ConvNeXt-NSF & 0.9152 & [0.8609, 0.9687] & 54.26 & \textbf{0.08823} & 92.04 & 33.89 \\
+Z-C & ConvNeXt-cVAE & 0.9277 & [0.8758, 0.9774] & 48.73 & 0.09010 & 92.66 & 37.78 \\
+\bottomrule\end{tabular}
+\par\vspace{3pt}\begin{minipage}{\linewidth}\footnotesize 粗体分别标记同配置最低 MRE 与最低 ES 均值（不代表配对显著）；95\% CI 为按结构 ID 分组的聚簇 bootstrap 区间，不表示多种子训练方差。\end{minipage}
+\end{table}
+
+\begin{table}[H]\centering
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}\renewcommand{\arraystretch}{1.17}
+\caption{\texttt{physics128} 窗口信息分解、相对数值贝叶斯后验的成对 $\Delta$ES 及失配/无信号表现}\label{tab:p128_decomp}
+\begin{tabular}{llrrrrr}\toprule
+Config & Method & mixed MRE/$W_{90}$ & paired MRE/$W_{90}$ & v0.2 $\Delta$ES vs Bayes [95\% CI] & 缺峰30\% MRE & 无信号 $C_{90}$ \\ \midrule
+R-B & BayesPosterior & 0.5280 / 20.3 & 0.1033 / 3.8 & 0（基准） & 0.0046 & 89.84 \\
+R-B & ConvNeXt-NSF & 0.6491 / 24.5 & 0.1342 / 5.8 & +0.00840 [+0.00555, +0.01161] & 1.2053 & 76.56 \\
+R-B & ConvNeXt-cVAE & 0.6827 / 29.5 & 0.1403 / 6.3 & +0.01063 [+0.00715, +0.01442] & 1.2416 & 63.67 \\
+\midrule
+R-C & BayesPosterior & 0.4075 / 17.5 & 0.0449 / 1.8 & 0（基准） & 0.0018 & 89.84 \\
+R-C & ConvNeXt-NSF & 0.6718 / 27.7 & 0.0942 / 5.2 & +0.01668 [+0.01241, +0.02118] & 1.0079 & 28.12 \\
+R-C & ConvNeXt-cVAE & 0.6675 / 28.1 & 0.0797 / 4.7 & +0.01567 [+0.01171, +0.01987] & 1.1781 & 74.61 \\
+\midrule
+Z-B & BayesPosterior & 1.5849 / 56.1 & 0.0927 / 3.8 & 0（基准） & 0.0053 & 88.67 \\
+Z-B & ConvNeXt-NSF & 1.6586 / 58.3 & 0.1786 / 8.3 & +0.00679 [+0.00440, +0.00898] & 1.1596 & 78.12 \\
+Z-B & ConvNeXt-cVAE & 1.6689 / 66.7 & 0.1711 / 8.4 & +0.00857 [+0.00648, +0.01073] & 0.6937 & 83.59 \\
+\midrule
+Z-C & BayesPosterior & 1.4745 / 54.8 & 0.0422 / 1.7 & 0（基准） & 0.0015 & 88.67 \\
+Z-C & ConvNeXt-NSF & 1.6255 / 58.6 & 0.1591 / 8.9 & +0.01283 [+0.00890, +0.01680] & 0.8515 & 58.20 \\
+Z-C & ConvNeXt-cVAE & 1.6651 / 66.3 & 0.1443 / 8.4 & +0.01491 [+0.01119, +0.01905] & 0.7474 & 85.94 \\
+\bottomrule\end{tabular}
+\par\vspace{3pt}\begin{minipage}{\linewidth}\footnotesize 表中 BayesPosterior 即 \texttt{Physics-BayesPosterior}；mixed 与 paired 列格式为“MRE(\%) / $W_{90}$(\%)”；$\Delta$ES 为神经模型减 \texttt{Physics-BayesPosterior}（正数代表摊销近似间隙）。\end{minipage}
+\end{table}

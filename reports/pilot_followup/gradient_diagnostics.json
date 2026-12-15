@@ -1,0 +1,458 @@
+[
+  {
+    "task": "rutile",
+    "track": "blind",
+    "epoch": 1,
+    "components": 16,
+    "visible_bins_mean": 451.0,
+    "norms": {
+      "elbo": 66.83324090985926,
+      "weighted_nll": 4.452728698453262,
+      "weighted_entropy": 0.03252050549380947
+    },
+    "cosine": {
+      "elbo__weighted_nll": 0.7217416011438961,
+      "elbo__weighted_entropy": -0.09514701781442042,
+      "weighted_nll__weighted_entropy": -0.38618172808812756
+    },
+    "nll_to_elbo": 0.06662446168754318,
+    "entropy_to_nll": 0.0073035003244428685
+  },
+  {
+    "task": "rutile",
+    "track": "blind",
+    "epoch": 1,
+    "components": 64,
+    "visible_bins_mean": 451.0,
+    "norms": {
+      "elbo": 66.83324090786456,
+      "weighted_nll": 3.580670391891604,
+      "weighted_entropy": 0.032296542670668615
+    },
+    "cosine": {
+      "elbo__weighted_nll": 0.6785721915406558,
+      "elbo__weighted_entropy": -0.11303423656970749,
+      "weighted_nll__weighted_entropy": -0.47748834252910943
+    },
+    "nll_to_elbo": 0.05357618968123766,
+    "entropy_to_nll": 0.009019691604064939
+  },
+  {
+    "task": "rutile",
+    "track": "blind",
+    "epoch": 15,
+    "components": 16,
+    "visible_bins_mean": 451.0,
+    "norms": {
+      "elbo": 49.54336710014208,
+      "weighted_nll": 13.098082706933475,
+      "weighted_entropy": 0.1862014722556514
+    },
+    "cosine": {
+      "elbo__weighted_nll": 0.14608283469164626,
+      "elbo__weighted_entropy": -0.016394182915305703,
+      "weighted_nll__weighted_entropy": -0.48437243594316326
+    },
+    "nll_to_elbo": 0.26437611074068307,
+    "entropy_to_nll": 0.01421593346307743
+  },
+  {
+    "task": "rutile",
+    "track": "blind",
+    "epoch": 15,
+    "components": 64,
+    "visible_bins_mean": 451.0,
+    "norms": {
+      "elbo": 49.54336708395717,
+      "weighted_nll": 10.22201156619599,
+      "weighted_entropy": 0.18579694875996985
+    },
+    "cosine": {
+      "elbo__weighted_nll": 0.1444736299084425,
+      "elbo__weighted_entropy": -0.021300848588322895,
+      "weighted_nll__weighted_entropy": -0.5595237588590164
+    },
+    "nll_to_elbo": 0.20632452269288776,
+    "entropy_to_nll": 0.018176163033741526
+  },
+  {
+    "task": "rutile",
+    "track": "blind",
+    "epoch": 30,
+    "components": 16,
+    "visible_bins_mean": 451.0,
+    "norms": {
+      "elbo": 36.56418761017479,
+      "weighted_nll": 10.600553342431668,
+      "weighted_entropy": 0.17960161069689126
+    },
+    "cosine": {
+      "elbo__weighted_nll": 0.18608948256660723,
+      "elbo__weighted_entropy": -0.12795834427136038,
+      "weighted_nll__weighted_entropy": -0.5597009447293437
+    },
+    "nll_to_elbo": 0.2899162824413971,
+    "entropy_to_nll": 0.016942663736051
+  },
+  {
+    "task": "rutile",
+    "track": "blind",
+    "epoch": 30,
+    "components": 64,
+    "visible_bins_mean": 451.0,
+    "norms": {
+      "elbo": 36.56418760928301,
+      "weighted_nll": 9.945310594867967,
+      "weighted_entropy": 0.1793767261652405
+    },
+    "cosine": {
+      "elbo__weighted_nll": -0.11753781651143454,
+      "elbo__weighted_entropy": -0.13573302698194314,
+      "weighted_nll__weighted_entropy": -0.519656652342129
+    },
+    "nll_to_elbo": 0.27199594043060393,
+    "entropy_to_nll": 0.018036312134666107
+  },
+  {
+    "task": "rutile",
+    "track": "calibrated",
+    "epoch": 1,
+    "components": 16,
+    "visible_bins_mean": 451.0,
+    "norms": {
+      "elbo": 62.39018635729913,
+      "weighted_nll": 2.4516001182358753,
+      "weighted_entropy": 0.041328039169436365
+    },
+    "cosine": {
+      "elbo__weighted_nll": 0.7747070512966364,
+      "elbo__weighted_entropy": -0.22896810948457608,
+      "weighted_nll__weighted_entropy": -0.5134742812989207
+    },
+    "nll_to_elbo": 0.039294643298481806,
+    "entropy_to_nll": 0.01685757757230622
+  },
+  {
+    "task": "rutile",
+    "track": "calibrated",
+    "epoch": 1,
+    "components": 64,
+    "visible_bins_mean": 451.0,
+    "norms": {
+      "elbo": 62.39018636192931,
+      "weighted_nll": 2.51420451106827,
+      "weighted_entropy": 0.042133204542377505
+    },
+    "cosine": {
+      "elbo__weighted_nll": 0.6506515612215039,
+      "elbo__weighted_entropy": -0.2266727780324144,
+      "weighted_nll__weighted_entropy": -0.45962481176026443
+    },
+    "nll_to_elbo": 0.04029807663152687,
+    "entropy_to_nll": 0.016758065764696035
+  },
+  {
+    "task": "rutile",
+    "track": "calibrated",
+    "epoch": 15,
+    "components": 16,
+    "visible_bins_mean": 451.0,
+    "norms": {
+      "elbo": 40.58515678812938,
+      "weighted_nll": 11.25701060709124,
+      "weighted_entropy": 0.2074809681568724
+    },
+    "cosine": {
+      "elbo__weighted_nll": 0.6604817633702745,
+      "elbo__weighted_entropy": -0.12039588780429929,
+      "weighted_nll__weighted_entropy": -0.23635527955946134
+    },
+    "nll_to_elbo": 0.27736767572088733,
+    "entropy_to_nll": 0.018431267003175055
+  },
+  {
+    "task": "rutile",
+    "track": "calibrated",
+    "epoch": 15,
+    "components": 64,
+    "visible_bins_mean": 451.0,
+    "norms": {
+      "elbo": 40.585156789981504,
+      "weighted_nll": 13.758192013877183,
+      "weighted_entropy": 0.21033119592582272
+    },
+    "cosine": {
+      "elbo__weighted_nll": 0.6136602693069578,
+      "elbo__weighted_entropy": -0.11912161209866008,
+      "weighted_nll__weighted_entropy": -0.18503597580124997
+    },
+    "nll_to_elbo": 0.3389956600407519,
+    "entropy_to_nll": 0.015287706096387696
+  },
+  {
+    "task": "rutile",
+    "track": "calibrated",
+    "epoch": 30,
+    "components": 16,
+    "visible_bins_mean": 451.0,
+    "norms": {
+      "elbo": 60.17663279869141,
+      "weighted_nll": 8.005662248322565,
+      "weighted_entropy": 0.2155321200011223
+    },
+    "cosine": {
+      "elbo__weighted_nll": 0.8092749757698068,
+      "elbo__weighted_entropy": -0.16587831278563658,
+      "weighted_nll__weighted_entropy": -0.4735168311545057
+    },
+    "nll_to_elbo": 0.1330360619395882,
+    "entropy_to_nll": 0.026922459793539622
+  },
+  {
+    "task": "rutile",
+    "track": "calibrated",
+    "epoch": 30,
+    "components": 64,
+    "visible_bins_mean": 451.0,
+    "norms": {
+      "elbo": 60.176632812867204,
+      "weighted_nll": 8.43744044350191,
+      "weighted_entropy": 0.21864534253560172
+    },
+    "cosine": {
+      "elbo__weighted_nll": 0.701738954754877,
+      "elbo__weighted_entropy": -0.1597792109044008,
+      "weighted_nll__weighted_entropy": -0.4371215531008057
+    },
+    "nll_to_elbo": 0.14021124228967796,
+    "entropy_to_nll": 0.02591370499142205
+  },
+  {
+    "task": "zno",
+    "track": "blind",
+    "epoch": 1,
+    "components": 16,
+    "visible_bins_mean": 358.5,
+    "norms": {
+      "elbo": 60.373618094145975,
+      "weighted_nll": 5.482952453519801,
+      "weighted_entropy": 0.029554299945301735
+    },
+    "cosine": {
+      "elbo__weighted_nll": -0.1318163804671056,
+      "elbo__weighted_entropy": 0.002692420493430465,
+      "weighted_nll__weighted_entropy": -0.32326282303482984
+    },
+    "nll_to_elbo": 0.0908170261548636,
+    "entropy_to_nll": 0.005390216347094027
+  },
+  {
+    "task": "zno",
+    "track": "blind",
+    "epoch": 1,
+    "components": 64,
+    "visible_bins_mean": 358.5,
+    "norms": {
+      "elbo": 60.373618105380196,
+      "weighted_nll": 3.702283622396049,
+      "weighted_entropy": 0.029675918454354768
+    },
+    "cosine": {
+      "elbo__weighted_nll": -0.10669399219319757,
+      "elbo__weighted_entropy": -0.0016283476889762864,
+      "weighted_nll__weighted_entropy": -0.47127530802736534
+    },
+    "nll_to_elbo": 0.06132287145577117,
+    "entropy_to_nll": 0.00801557132868958
+  },
+  {
+    "task": "zno",
+    "track": "blind",
+    "epoch": 15,
+    "components": 16,
+    "visible_bins_mean": 358.5,
+    "norms": {
+      "elbo": 40.508195696848915,
+      "weighted_nll": 20.377395691613817,
+      "weighted_entropy": 0.15272382049237626
+    },
+    "cosine": {
+      "elbo__weighted_nll": -0.06138858310219256,
+      "elbo__weighted_entropy": 0.007919741658684637,
+      "weighted_nll__weighted_entropy": -0.150229293605424
+    },
+    "nll_to_elbo": 0.5030437752427208,
+    "entropy_to_nll": 0.007494766397220659
+  },
+  {
+    "task": "zno",
+    "track": "blind",
+    "epoch": 15,
+    "components": 64,
+    "visible_bins_mean": 358.5,
+    "norms": {
+      "elbo": 40.508195693675425,
+      "weighted_nll": 14.559963756980272,
+      "weighted_entropy": 0.1533135413029118
+    },
+    "cosine": {
+      "elbo__weighted_nll": -0.40888838282416395,
+      "elbo__weighted_entropy": -0.0007511487656123661,
+      "weighted_nll__weighted_entropy": -0.2107175667279133
+    },
+    "nll_to_elbo": 0.35943254217204074,
+    "entropy_to_nll": 0.010529802399364553
+  },
+  {
+    "task": "zno",
+    "track": "blind",
+    "epoch": 30,
+    "components": 16,
+    "visible_bins_mean": 358.5,
+    "norms": {
+      "elbo": 41.23665265246462,
+      "weighted_nll": 14.964757354901138,
+      "weighted_entropy": 0.1506160774039934
+    },
+    "cosine": {
+      "elbo__weighted_nll": -0.20929933036363993,
+      "elbo__weighted_entropy": -0.10944089572620268,
+      "weighted_nll__weighted_entropy": -0.27449279942564425
+    },
+    "nll_to_elbo": 0.3628994205960781,
+    "entropy_to_nll": 0.010064718981538637
+  },
+  {
+    "task": "zno",
+    "track": "blind",
+    "epoch": 30,
+    "components": 64,
+    "visible_bins_mean": 358.5,
+    "norms": {
+      "elbo": 41.23665265570831,
+      "weighted_nll": 11.592089020429906,
+      "weighted_entropy": 0.15133102615083172
+    },
+    "cosine": {
+      "elbo__weighted_nll": -0.47452354436551186,
+      "elbo__weighted_entropy": -0.11921166864807702,
+      "weighted_nll__weighted_entropy": -0.38410573731865655
+    },
+    "nll_to_elbo": 0.28111129962982667,
+    "entropy_to_nll": 0.013054681160930165
+  },
+  {
+    "task": "zno",
+    "track": "calibrated",
+    "epoch": 1,
+    "components": 16,
+    "visible_bins_mean": 358.5,
+    "norms": {
+      "elbo": 98.70409132612399,
+      "weighted_nll": 5.373440844673129,
+      "weighted_entropy": 0.028703578786903012
+    },
+    "cosine": {
+      "elbo__weighted_nll": 0.736686839004766,
+      "elbo__weighted_entropy": 0.11262845835741146,
+      "weighted_nll__weighted_entropy": -0.06729910092279119
+    },
+    "nll_to_elbo": 0.054439899830686575,
+    "entropy_to_nll": 0.005341750214921939
+  },
+  {
+    "task": "zno",
+    "track": "calibrated",
+    "epoch": 1,
+    "components": 64,
+    "visible_bins_mean": 358.5,
+    "norms": {
+      "elbo": 98.70409132855022,
+      "weighted_nll": 4.932817133648561,
+      "weighted_entropy": 0.028646198504294566
+    },
+    "cosine": {
+      "elbo__weighted_nll": 0.8892591683951855,
+      "elbo__weighted_entropy": 0.11364770359308107,
+      "weighted_nll__weighted_entropy": -0.08539898681545811
+    },
+    "nll_to_elbo": 0.04997581222068087,
+    "entropy_to_nll": 0.005807269503036775
+  },
+  {
+    "task": "zno",
+    "track": "calibrated",
+    "epoch": 15,
+    "components": 16,
+    "visible_bins_mean": 358.5,
+    "norms": {
+      "elbo": 43.586079846400246,
+      "weighted_nll": 27.29023999293969,
+      "weighted_entropy": 0.14890558882347535
+    },
+    "cosine": {
+      "elbo__weighted_nll": 0.31186445455046563,
+      "elbo__weighted_entropy": 0.06034758191177336,
+      "weighted_nll__weighted_entropy": -0.12076554494896215
+    },
+    "nll_to_elbo": 0.6261228375920019,
+    "entropy_to_nll": 0.005456367875914576
+  },
+  {
+    "task": "zno",
+    "track": "calibrated",
+    "epoch": 15,
+    "components": 64,
+    "visible_bins_mean": 358.5,
+    "norms": {
+      "elbo": 43.5860798466531,
+      "weighted_nll": 15.747404451264101,
+      "weighted_entropy": 0.1487355393269935
+    },
+    "cosine": {
+      "elbo__weighted_nll": 0.3202316634058236,
+      "elbo__weighted_entropy": 0.06880694980655748,
+      "weighted_nll__weighted_entropy": -0.2039765751058514
+    },
+    "nll_to_elbo": 0.3612943514688054,
+    "entropy_to_nll": 0.009445082825382945
+  },
+  {
+    "task": "zno",
+    "track": "calibrated",
+    "epoch": 30,
+    "components": 16,
+    "visible_bins_mean": 358.5,
+    "norms": {
+      "elbo": 50.8598116346097,
+      "weighted_nll": 21.084366953612257,
+      "weighted_entropy": 0.14936031021050308
+    },
+    "cosine": {
+      "elbo__weighted_nll": 0.3676081678345294,
+      "elbo__weighted_entropy": -0.014736207316144983,
+      "weighted_nll__weighted_entropy": -0.19611429668180874
+    },
+    "nll_to_elbo": 0.4145584947323028,
+    "entropy_to_nll": 0.007083936194959559
+  },
+  {
+    "task": "zno",
+    "track": "calibrated",
+    "epoch": 30,
+    "components": 64,
+    "visible_bins_mean": 358.5,
+    "norms": {
+      "elbo": 50.85981163393347,
+      "weighted_nll": 13.829318785140751,
+      "weighted_entropy": 0.14912232922556928
+    },
+    "cosine": {
+      "elbo__weighted_nll": 0.6011890831713176,
+      "elbo__weighted_entropy": -0.011866900931283727,
+      "weighted_nll__weighted_entropy": -0.3069692842647227
+    },
+    "nll_to_elbo": 0.2719105388096617,
+    "entropy_to_nll": 0.010783056746496971
+  }
+]

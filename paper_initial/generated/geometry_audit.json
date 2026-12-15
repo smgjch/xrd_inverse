@@ -1,0 +1,58 @@
+[
+  {
+    "config": "R-B",
+    "mode": "raw",
+    "observations": 383,
+    "narrow_width_ratio": 2.8485386374881587,
+    "ridge_width_ratio": 1.529523720837331
+  },
+  {
+    "config": "R-B",
+    "mode": "svgd10",
+    "observations": 383,
+    "narrow_width_ratio": 1.8836539824807041,
+    "ridge_width_ratio": 1.3453058619972738
+  },
+  {
+    "config": "R-C",
+    "mode": "raw",
+    "observations": 384,
+    "narrow_width_ratio": 7.841118418173594,
+    "ridge_width_ratio": 2.3089674422466824
+  },
+  {
+    "config": "R-C",
+    "mode": "svgd10",
+    "observations": 384,
+    "narrow_width_ratio": 3.3255965531200586,
+    "ridge_width_ratio": 1.994239643118063
+  },
+  {
+    "config": "Z-B",
+    "mode": "raw",
+    "observations": 383,
+    "narrow_width_ratio": 5.162947589959015,
+    "ridge_width_ratio": 1.2114236619442453
+  },
+  {
+    "config": "Z-B",
+    "mode": "svgd10",
+    "observations": 383,
+    "narrow_width_ratio": 2.378977267721553,
+    "ridge_width_ratio": 1.0691173131864369
+  },
+  {
+    "config": "Z-C",
+    "mode": "raw",
+    "observations": 384,
+    "narrow_width_ratio": 11.61940443502147,
+    "ridge_width_ratio": 1.2238161081299848
+  },
+  {
+    "config": "Z-C",
+    "mode": "svgd10",
+    "observations": 384,
+    "narrow_width_ratio": 4.362780934400495,
+    "ridge_width_ratio": 1.0844698254277183
+  }
+]
