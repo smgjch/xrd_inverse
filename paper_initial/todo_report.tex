@@ -1,0 +1,141 @@
+\section{TODO Report: Strengthening the Current Study for Submission}\label{app:todo}\label{todo:start}
+\textit{Working report, 15 December 2026.} This chapter turns the present findings into a prioritized experimental plan. It complements the broader directions in Section~4 by specifying what the current method needs for a stronger submission. The completed results below refer to the archived 4 December experiments. Proposed experiments and expected outcomes are distinguished throughout.
+
+\subsection{Completed Work and the Present Evidence}
+The implemented pipeline combines conditional generative proposals, a differentiable diffraction likelihood, and common particle refinement. Shared-encoder MDN, NSF, and cVAE proposals cover two materials and two instrument-information tracks; their full-view v0.2 marginal 90\% coverage is approximately 90--94\%. Numerical references use adaptive integration for calibrated observations and seven-dimensional joint sequential Monte Carlo for blind observations. Across all 17 conditions, 8,701 of 8,704 reference observations pass the specified convergence checks. The v0.2 subset contains two remaining uncertified observations, one in each blind configuration; reference-distance sensitivity analyses exclude them.
+
+On 128 structures per configuration, SVGD10 lowers empirical ES in all 12 comparisons of the three base generators and four configurations, with paired structure-bootstrap intervals below zero. cVAE reductions are 5.0\%, 9.2\%, 3.9\%, and 6.0\% in R-B, R-C, Z-B, and Z-C. Its distance to the numerical reference also decreases in every configuration. Particle refinement mainly reduces excess spread across the physical uncertainty ridge: for single-window Z-C, the mean width ratio to the reference changes from 11.62 to 4.36 across the ridge and from 1.22 to 1.08 along it.
+
+The controls reveal different accuracy--coverage trade-offs. In R-C, Top-K reaches MRE 0.297\% versus 0.343\% for SVGD10, but C90 is 74.67\% versus 93.36\%. R-B cVAE coverage changes from 91.99\% to 88.67\% after refinement. A decrease in coverage is not by itself worse calibration: its distance from the nominal level, interval width, and sampling uncertainty must be considered together. Training-time physical objectives have weaker evidence: among 24 matched continuation fits, the validation-selected variant has a clearly favorable paired ES interval only in Z-C, and the incremental entropy effect is small.
+
+The present evidence supports useful refinement of these fitted generators under the specified simulator. The remaining questions concern reproducibility, the independent value of the generative proposal, comparison with stronger physical inference at equal cost, and joint uncertainty quality.
+
+\subsection{Priorities and Dependencies}
+\begin{table}[!ht]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Submission-oriented work packages. A denotes core evidence; B supports a broader application or acquisition claim; C is conditional on promoting training-time physics to a main contribution.}
+\begin{tabular}{lp{9.9cm}}\toprule
+Priority / ID & Question to resolve\\\midrule
+A / T1 & Do improvements persist across training seeds and a fresh confirmation set?\\
+A / T2 & Does a learned generative proposal improve inference over non-generative initialization?\\
+A / T3 & What do kernel smoothing, particle repulsion, and preconditioning each contribute?\\
+A / T4 & How does the method compare with stronger inference and training baselines across computation budgets?\\
+A / T5 & Are marginal calibration, joint geometry, and reference accuracy adequately established?\\
+A / T6 & What happens under physical mismatch, missing peaks, and absent evidence?\\
+B / T7 & Does the result transfer to an independent simulator or experimental PXRD?\\
+B / T8 & Does the second window help when total measurement budget is held fixed?\\
+C / T9 & Why do training-time physical objectives add little in the current setup?\\
+A / T10 & Do the final claims, comparisons, and reproducibility materials form a coherent paper?\\\bottomrule
+\end{tabular}
+\end{table}
+
+The efficient order is to perform the necessary T2--T6 diagnostics on development data, freeze methods and evaluation rules, and then execute T1. T7--T9 depend on the chosen submission claims. Improving P1 until it produces a positive result is not a completion requirement for a paper centered on inference-time refinement.
+
+\subsection{T1: Training Seeds and Independent Confirmation}
+\paragraph{Gap.}
+Current results use training seed 0. Structure bootstrap measures uncertainty over test structures conditional on those fitted models; the 12 favorable comparisons do not represent 12 independent training replications. The pilot test has also served as a development evaluation.
+
+\paragraph{Experiment.}
+Run at least three, preferably five, training seeds for three generators and four configurations: 36 or 60 generator fits in total. Reuse a checkpoint only when its training configuration matches the frozen protocol. Keep training data fixed to isolate optimization randomness; repeat the point regressor for the same seeds if its accuracy remains a main comparison. Generate a non-overlapping confirmation set, provisionally 1,000 independent structures per material, with all six v0.2 conditions and paired B/C observations. Select 128--256 reference structures by identity before inspecting method errors. All methods must share this reference view.
+
+Choose settings on validation data, including a separately designated validation reference subset. Raw, GD, and SVGD comparisons should reuse initial particles and random streams within a checkpoint. Repeat inference draws for representative settings to quantify Monte Carlo variation separately from training variation. Once confirmation results inform a method change, that set becomes development data.
+
+\paragraph{Analysis and expected outcome.}
+Predefine a primary endpoint, such as equally weighted cVAE refinement-minus-raw ES across the four configurations, with other heads and conditions as prespecified secondary comparisons. A claim that all 12 combinations improve requires the corresponding multiplicity-aware comparisons. Report each seed's effect and the across-seed mean and standard deviation, alongside paired structure intervals. Joint resampling must preserve repeated conditions, paired B/C observations, and the reuse of structures across seeds. Pilot structure-level effect variance can inform test-set size; early independent training runs inform the additional seed variation.
+
+A plausible outcome is a positive average effect with variable gains across seeds and windows, rather than an identical 3.9--9.2\% improvement everywhere. Stable average benefits support the pipeline; gains concentrated in a single seed or condition support a narrower conclusion. Effect sizes, calibration tolerances, and the smallest useful improvement should be specified before confirmation.
+
+\subsection{T2: The Independent Value of Generative Initialization}
+\paragraph{Gap.}
+Showing that three generators improve after refinement establishes compatibility across model families. It does not establish that a trained generator is needed to obtain the improved distribution within the available compute.
+
+\paragraph{Experiment.}
+Compare the same refinement initialized from (i) prior draws or Sobol points, (ii) a cloud around the point regressor with scale chosen on validation data, and (iii) MDN, NSF, or cVAE samples. Use the same public nuisance prior in blind inference; test learned joint initialization separately. Include multi-start physical MAP as a point-accuracy control, scored according to its point output.
+
+Share coordinate transformations and also evaluate a common preconditioner frozen on validation data. The current initialization-dependent scaling can otherwise confound better initial particles with better scaling. Then report complete methods with their native scaling as a separate practical comparison. Compare both fixed likelihood-call budgets and measured runtime, including the cost of producing proposals.
+
+\paragraph{Expected outcome and decision.}
+Learned initialization is most likely to help at short budgets, for narrow posteriors, and in the larger blind joint space. The useful quantity is the compute needed to reach comparable ES, reference distance, and coverage. If prior initialization reaches the same quality at the same cost, the evidence for a GenAI-specific contribution is weak; the paper should emphasize physical refinement and posterior analysis. If the benefit exists only at short budgets, describe it as an initialization advantage. Any amortization argument should separate training cost from per-spectrum cost and state the workload at which training is recovered.
+
+\subsection{T3: Separate Kernel Attraction from Repulsion}
+\paragraph{Gap.}
+The current GD--SVGD comparison changes both kernel-weighted attraction and repulsion. It supports a benefit from the complete particle interaction, but does not isolate the repulsive term.
+
+\paragraph{Minimal ablation.}
+From identical particles, compare independent posterior-gradient updates, kernel-weighted attraction alone, and full SVGD. The latter two differ only in a repulsion coefficient of zero versus one. Keep coordinates, step size, RMS normalization, and likelihood budget fixed. A small validation study can add an intermediate repulsion strength and kernel bandwidth multipliers of 0.5, 1, and 2.
+
+Track attraction and repulsion norms and directions before and after RMS normalization. Evaluate ES, reference distance, coverage, nearest-neighbor separation, and widths across and along the reference ridge. Report medians and quantiles in addition to mean width ratios, since extremely thin reference distributions can dominate ratios. Interpret principal-axis diagnostics separately for nearly isotropic references.
+
+\paragraph{Expected outcome and decision.}
+Repulsion is expected to reduce particle concentration, but extra spread can also increase error. If kernel attraction explains most of the gain, attribute the mechanism to smoothing or conditioning. A specific repulsion claim becomes stronger when full SVGD retains better coverage and ridge-direction width at comparable precision. This experiment can refine the explanation even if it leaves the overall refinement result unchanged.
+
+\subsection{T4: Stronger Baselines and Quality--Cost Curves}
+\paragraph{Gap.}
+Equal likelihood-call counts do not imply equal runtime. GD and SVGD also require derivatives, and SVGD has pairwise kernel costs. In addition, cVAE checkpoints selected at the training limit motivate checking whether stronger raw generators reduce the refinement gain.
+
+\paragraph{Physical-inference controls.}
+Add a budget-limited sampler with an explicit Metropolis correction, such as MALA, under the same transformed physical target. Provide an SMC or adaptive-integration quality--cost reference. For MDN and NSF, whose proposal densities can be evaluated, compare importance sampling/resampling with the correct proposal-density denominator, recording effective sample size and weight concentration. A continuous-latent cVAE requires a justified density treatment; a finite-mixture alternative must sample from and weight the same explicitly defined mixture.
+
+\paragraph{Budget and training controls.}
+First hold $S=256$ and screen $T\in\{0,1,5,10,20,50\}$ with a small step-size set on validation data. Then examine $S\in\{64,128,256,512\}$ around useful operating points. Use staged screening rather than a full Cartesian search. Freeze settings or selection rules before testing. Keep the returned particle count and empirical-score definition consistent within a fixed-budget comparison, and separately identify the effect of changing the size of the finite output distribution.
+
+Extend training under a common update budget and inspect validation plateaus for all generative families. Compare raw and refined versions of these stronger proposals. Only then decide whether a training-data curve, such as 5,000 versus 20,000 structures, is necessary. A large data release is not a substitute for establishing that the current comparison uses adequately optimized baselines.
+
+\paragraph{Expected outcome and decision.}
+Refinement gains may grow initially and then saturate, with blind calibration becoming a constraint at larger budgets. If longer training removes most gains, interpret the result as a training--inference cost trade-off. If a mature physical sampler wins at equal cost, identify the regime where the proposed pipeline remains useful or revise the method accordingly.
+
+Measure on the same hardware and precision, with warmup and device synchronization. Report batch-one latency, batch throughput, peak memory, and forward/backward counts. The current 21--29~ms per spectrum is amortized batch time, not individual-request latency. References computed on different hardware should have their device and parallelism reported separately.
+
+\subsection{T5: Joint Calibration, Geometry, and Reference Error}
+\paragraph{Gap.}
+Average marginal C90 can conceal differences between $a$ and $c$ and does not assess a joint credible region. Finite reference samples affect energy distance and direction-width diagnostics. Representative plots alone cannot establish behavior across thin ridges, boundaries, or the small set of separated modes.
+
+\paragraph{Experiment.}
+Report separate $a/c$ coverage--width curves at 50\%, 80\%, 90\%, and 95\%, grouped by window, exposure, prior boundary, and instrument regime. Add tail errors and failure rates. Assess explicitly constructed two-dimensional empirical credible regions and fixed projections. Rank or simulation-based calibration diagnostics for independent raw draws should be distinguished from particle diagnostics: interacting particles require dependence-aware interpretation, independent algorithm repetitions, and finite-sample reference comparisons.
+
+Expand reference comparisons to energy distance, correlations, and the distribution of widths along both reference axes; projection Wasserstein distances are an optional complement. Select plots using reference geometry, including central, tail, and boundary cases in both information tracks. Refine difficult or uncertified references, retain prespecified exclusion rules, and show sensitivity to inclusion. Compare two independent reference samples to estimate the Monte Carlo distance floor before interpreting very small model-to-reference discrepancies. Audit mode masses and missed modes separately for the minority of multimodal rutile observations.
+
+\paragraph{Expected outcome and decision.}
+The dominant across-ridge improvement may persist while some conditions remain too wide or too narrow. Define calibration tolerances before confirmation, accounting for structure-level uncertainty and finite-reference sampling; a two-percentage-point tolerance is a possible development proposal, not a threshold to choose after seeing test results. If improved ES accompanies a clear joint-coverage loss, describe the trade-off and investigate stopping rules. Better distribution scores and improved joint calibration are distinct findings.
+
+\subsection{T6: Physical Mismatch and Missing Evidence}
+\paragraph{Gap.}
+The main experiment matches the refinement likelihood to the data generator. Existing stress results for raw networks do not establish the robustness of refined outputs. A physical update can strengthen an error when the likelihood is misspecified.
+
+\paragraph{Experiment.}
+Compare raw, GD, SVGD, Top-K, and numerical physical inference under changes in peak width, profile, background, zero shift, and missing-reflection rate. Distinguish unobserved bins, observed low counts, and reflections absent because the generating mechanism differs from the nominal model. In the no-signal case, evaluate the original methods and a separate common analytic prior fallback. If a robust likelihood is introduced, make the same likelihood available to each physical-inference method.
+
+First resolve a specific historical ambiguity: the progress report's interpretation of missing-peak failure is not adequately linked to its very small physical point errors. Recheck per-spectrum conditions, units, the implemented missing-peak process, coverage, and residuals before using that interpretation as evidence.
+
+\paragraph{Expected outcome and decision.}
+Benefits may persist under mild mismatch while severe missing peaks or wrong line shapes induce bias or excessive contraction. The useful result is an observed range of validity and evidence for robust likelihoods or shorter refinement where needed. Analytic prior recovery is a shared behavior under absent evidence, not a benefit unique to one generator.
+
+\subsection{T7: Independent Simulation and Experimental PXRD}
+Use an independently implemented generator or measured instrument response, beyond switching profiles inside the same code. Begin experimental evaluation with known single-phase rutile/ZnO, raw counts, and measurement metadata. High-quality full scans and their fitted uncertainty provide a reference rather than an error-free label. Split by physical specimen or independent experimental group; windows from the same specimen remain dependent observations.
+
+Compare classical physical fitting, raw generative inference, and refinement. Distinguish independently calibrated instrument parameters from parameters estimated using the target's full scan, which provide additional information. A small specimen set supports feasibility and failure analysis; a population calibration claim needs enough independent specimens. Real-data gains may be smaller because the forward model is imperfect. This package is necessary for experimental-generalization claims; a clearly scoped simulation-method paper can proceed without claiming them.
+
+\subsection{T8: Observation Design at Fixed Measurement Budget}
+The present second-window result changes both geometric information and visible counts. To claim acquisition efficiency, compare single- and two-window observations at fixed total scan time or dose, alongside the existing fixed-exposure-scale comparison. Exposure allocation should follow a fixed scan rule or training-prior average counts, rather than hidden test parameters. State how the simulator's exposure scale relates to the chosen measurement budget.
+
+Use numerical posteriors to compare error, correlation direction, and width. Local likelihood Jacobians or Fisher information can help identify whether the added reflections constrain the weak direction. A complementary reflection may remain beneficial at equal budget, whereas spreading an extremely small photon budget can reduce precision. This experiment is needed for a scan-efficiency claim, not for the narrower observation that adding the second window helps.
+
+\subsection{T9: Targeted Diagnosis of Training-Time Physics}
+First separate nuisance supervision from the joint head. Under equal continuation budgets, compare a two-dimensional cVAE, a two-dimensional cVAE with nuisance auxiliary supervision, and a seven-dimensional joint cVAE. Add the physical objective to a matched joint head; vary feedback and entropy separately, reporting capacity differences. This isolates continuation, extra labels, output structure, and the physical loss.
+
+On prespecified development configurations, increase finite-mixture size from $L=16$ to 64 and 256. Examine objective estimates on fixed models before launching new training, then inspect physical NLL, entropy, supervised loss, and their gradient norms and directions during a small weight/warmup study. State any normalization that changes the effective likelihood or target.
+
+Possible findings include a dominant likelihood gradient, finite-mixture approximation effects, or redundant feedback. Persistently small gains after these checks remain an informative negative ablation. Expand this branch to full multiseed confirmation only if training-time physics becomes a main method contribution.
+
+\subsection{T10: A Complete Submission and the Execution Order}
+\paragraph{Development stage.}
+Use development data for initialization and interaction ablations, representative quality--cost curves, training-sufficiency checks, and reference/robustness corrections. Give competing methods explicit, comparable tuning budgets. Fix the primary claims, selected algorithms, calibration criteria, and statistical units.
+
+\paragraph{Confirmation stage.}
+Run the frozen methods on the new structures and training seeds, including raw proposals and the strongest matched-cost controls. Use the common prespecified subset for numerical-reference comparisons. Plan sample size from development uncertainty rather than repeatedly extending the test set until a desired significance level is reached.
+
+\paragraph{Submission stage.}
+The main paper should contain a multiseed confirmation table, a quality--cost comparison, the decisive initialization/interaction ablations, and posterior geometry with conditional calibration. Full conditions, failures, convergence checks, and P1 belong in the appendix. Supply fixed data and code versions, checkpoints, selection rules, predictions, and reproducible scoring/figure commands. Related work should compare the closest combinations of generative proposals and physical sampling or refinement, so the contribution is attributed to the actual adaptation, analysis, or validated new mechanism.
+
+T1--T6 and this integration form the core completion package. Real spectra, more prototypes, acquisition efficiency, and a revised training loss should follow the chosen claims. A stronger paper explains where the method helps, why it helps, and what it costs, including configurations where the benefit is absent.
+\label{todo:end}
